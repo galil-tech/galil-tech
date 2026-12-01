@@ -20,11 +20,21 @@
   function saveRobot(r) { GC.savePassport('robot', r); if (window.GC_SYNC) GC_SYNC.scheduleSync(); }
 
   // עלים פעם אחת לכל מפתח
+  // חסם לפי היעד של המסלול: כשהלומדה משתנה (גרסה 2.0, 01.12.2026) מפתחות השלבים משתנים,
+  // ותלמיד/ה שכבר סיים/ה את הגרסה הקודמת לא יקבל/תקבל עלים פעמיים. עלים לא יורדים – רק לא עוברים את היעד.
   P2.award = function (key, n) {
     if (!n || AW[key]) return false;
     AW[key] = 1;
     GC.savePassport('p2aw_' + C.lesson, AW);
-    GC.addLeaves(n, 'S');
+    const tgt = GC.LESSON_TARGET && GC.LESSON_TARGET[C.track === 'elementary' ? 'elementary' : 'middle'];
+    const cap = tgt && tgt[C.lesson];
+    if (cap) {
+      let cur = 0;
+      try { cur = parseInt(localStorage.getItem('ls' + C.lesson) || '0', 10) || 0; } catch (e) {}
+      cur = Math.max(cur, GC._lv || 0);
+      n = Math.min(n, Math.max(0, cap - cur));
+    }
+    if (n > 0) GC.addLeaves(n, 'S');
     return true;
   };
 
