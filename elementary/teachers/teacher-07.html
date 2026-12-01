@@ -12,15 +12,15 @@
 
 <div class="bg-emerald-800 text-white py-5 px-8 flex flex-wrap justify-between items-center sticky top-0 z-50 shadow-lg gap-3">
   <div>
-    <span class="text-xs text-emerald-200">מערך שיעור · מסלול יסודי · פאזה 2 · 🤖 אקדמיית הרובוטים 3/4</span>
-    <h1 class="text-2xl font-black">שיעור 7 – הרובוט מקבל מוח ופה 🧠👄</h1>
+    <span class="text-xs opacity-75">מערך שיעור · מסלול יסודי · פאזה 2 · 🤖 אקדמיית הרובוטים 3/4</span>
+    <h1 class="text-2xl font-black">שיעור 7 – איך הבקר חושב 🧠</h1>
   </div>
   <div class="flex gap-3 flex-wrap">
     <span class="bg-white/20 px-4 py-2 rounded-xl text-sm">⏱ 90 דקות</span>
     <span class="bg-blue-500 px-4 py-2 rounded-xl text-sm font-bold">פאזה 2 – צמיחה</span>
-    <a href="../lessons/lesson-07.html" target="_blank" class="bg-white text-emerald-900 px-4 py-2 rounded-xl text-sm font-bold hover:bg-gray-100">👁 פתח לומדה</a>
-    <a href="../../presentations/lesson-07-slides.html?track=el" target="_blank" class="bg-green-700 text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-green-600">🖥 שקפים</a>
-    <a href="../../index.html" class="bg-emerald-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-emerald-500">← דף בית</a>
+    <a href="../lessons/lesson-07.html" target="_blank" class="bg-white text-slate-900 px-4 py-2 rounded-xl text-sm font-bold hover:bg-gray-100">👁 פתח לומדה</a>
+    <a href="../../presentations/lesson-07-el.pptx" download class="bg-green-700 text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-green-600">🖥 מצגת (PowerPoint)</a>
+    <a href="../../index.html" class="bg-slate-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-slate-500">← דף בית</a>
   </div>
 </div>
 
@@ -30,29 +30,20 @@
     <p class="font-black text-sky-900 text-lg mb-3">⚡ השיעור בקצרה</p>
     <div class="grid md:grid-cols-3 gap-4">
       <div><p class="text-xs text-gray-500">המשפט של השיעור</p><p class="text-xl font-black text-sky-900">"חושב → עושה"</p></div>
-      <div><p class="text-xs text-gray-500">הרובוט מקבל</p><p class="font-bold">🧠 מוח (כלל) · 👄 פה (זמזם) · פנים (נורית)</p></div>
-      <div><p class="text-xs text-gray-500">רגע השיא</p><p class="font-bold">הרובוט צועק כשיבש – ונרגע כשמשקים</p></div>
+      <div><p class="text-xs text-gray-500">הרובוט מקבל</p><p class="font-bold">🧠 כלל · 👄 קול · פנים</p></div>
+      <div><p class="text-xs text-gray-500">רגע השיא</p><p class="font-bold">"אם יבש – צועקים!" – בקול שהצוות בחר</p></div>
     </div>
-    <p class="mt-4">הכלל של הרובוט נאמר במילים: <b>"אם יבש – צועקים"</b> (לא אומרים if/else). הצוות בוחר <b>את הקול של הרובוט</b> – השינוי הראשון שלהם בקוד.<br>
-    <b>היום הרובוט רק מזעיק.</b> מי שמשקה – בשיעור 8.</p>
+    <p class="mt-4">"כן/לא או מספר?" (במקום דיגיטלי/אנלוגי) · <b>"אם יבש – צועקים"</b> (במקום <code>if/else</code>) · <b>"שוב ושוב ושוב"</b> (במקום <code>while</code>). בלי PWM ובלי I2C. <b>מעשי:</b> <code>main.py</code> מצב 7 – כיול במגע, הרובוט צועק, Modify = הצליל.</p>
+    <p class="mt-3 text-xs text-gray-500">📐 מקור: תוכנית השטח "שלב טק" (התוכן והמצגת) + אקדמיית הרובוטים (המבנה, הערכה והמשחק) – <code>docs/phase2-plan.md</code> גרסה 2.0.</p>
   </div>
 
   <div class="bg-white rounded-3xl shadow-lg overflow-hidden">
     <div class="bg-slate-700 text-white p-6"><h2 class="text-2xl font-black">🎯 מטרות השיעור</h2><p class="text-slate-300 text-sm">בסוף השיעור התלמיד/ה...</p></div>
     <div class="p-6 grid md:grid-cols-2 gap-6 text-sm text-gray-600">
-      <div><h3 class="font-bold text-gray-700 mb-2">ידע</h3><ul class="space-y-2">
-        <li>✅ הרובוט מחליט לפי כלל: "אם יבש – צועקים"</li>
-        <li>✅ לפני שהרובוט מחליט, מלמדים אותו מה זה יבש ומה זה רטוב (<b>כיול</b>)</li>
-        <li>✅ הרובוט עושה נורית חלשה ע"י הדלקה וכיבוי מהירים</li></ul></div>
-      <div><h3 class="font-bold text-gray-700 mb-2">מיומנויות</h3><ul class="space-y-2">
-        <li>🔧 מחבר/ת זמזם לפי המדבקות</li>
-        <li>🔧 מכייל/ת את הרובוט בנגיעה</li></ul></div>
-      <div><h3 class="font-bold text-gray-700 mb-2">חשיבה</h3><ul class="space-y-2">
-        <li>💭 אומר/ת מה הרובוט מרגיש, מה הוא חושב ומה הוא עושה</li>
-        <li>💭 מוצא/ת "באג" בכלל של משחק ההשקיה</li></ul></div>
-      <div><h3 class="font-bold text-gray-700 mb-2">גיימיפיקציה</h3><ul class="space-y-2">
-        <li>🌿 עד <b>55 עלים</b> · באדג' <b>"הקוד עובד!"</b></li>
-        <li>🪪 תעודה: הכלל, הקול, הצבעים</li></ul></div>
+      <div><h3 class="font-bold text-gray-700 mb-2">ידע ומושגים</h3><ul class="space-y-1"><li>✅ יש חיישנים שעונים כן/לא, ויש שעונים מספר</li><li>✅ הבקר: קורא ← מחליט ← עושה ← מחכה – שוב ושוב</li><li>✅ הכלל: אם יבש – צועקים</li></ul></div>
+      <div><h3 class="font-bold text-gray-700 mb-2">מיומנויות</h3><ul class="space-y-1"><li>🔧 מכייל/ת במגע</li><li>🔧 משנה את הקול של הרובוט (ה'–ו'; ד' – מכתיבים)</li></ul></div>
+      <div><h3 class="font-bold text-gray-700 mb-2">חשיבה</h3><ul class="space-y-1"><li>💭 מוצא/ת באג בכלל ההפוך</li></ul></div>
+      <div><h3 class="font-bold text-gray-700 mb-2">גיימיפיקציה</h3><ul class="space-y-1"><li>🌿 עד <b>55 עלים</b> · באדג' <b>"הקוד עובד!"</b></li><li>🪪 תעודה: הכלל, הצליל, המספר</li></ul></div>
     </div>
   </div>
 
@@ -60,206 +51,73 @@
     <div class="bg-teal-700 text-white p-6"><h2 class="text-2xl font-black">🧰 הכנה וציוד</h2></div>
     <div class="p-6 grid md:grid-cols-2 gap-6 text-sm text-gray-600">
       <div>
-        <h3 class="font-bold text-gray-800 mb-2">לכל צוות</h3>
-        <ul class="space-y-1">
-          <li>📋 הערכה עם החיישן וחוט המגע משיעור 6 + <b>זמזם</b> (מדבקה 🟢 על הרגל +)</li>
-          <li>📋 שטיח · כרטיס טייס · תעודה · מגש: כוס מים + כוס אדמה יבשה + כפית</li>
-          <li>📋 מחשב עם Thonny והקובץ <code>robot7.py</code> פתוח</li>
-        </ul>
-        <h3 class="font-bold text-gray-800 mt-4 mb-2">לכיתה</h3>
-        <ul class="space-y-1">
-          <li>📦 <b>קופסת המסתורין</b> – ערכת המדריך/ה עם זמזם + חוט מגע + הקוד שלה (ראו <a href="../../teachers/teacher-07.html" class="underline">מערך חטיבה</a>), מוסתר</li>
-          <li>🎲 <b>מערכת ההשקיה האנושית:</b> כרטיסי מספרים (15 · 35 · 70 · 90) · כרטיס כלל נכון ("אם מעל 60 ← אדום, אחרת ← ירוק") · כרטיס כלל באגי (הפוך) · כוס אדומה + ירוקה · עציץ + כוס מים</li>
-          <li>🔦 פנס טלפון</li>
-        </ul>
-        <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 mt-4 text-xs">⚠️ להריץ את קופסת המסתורין ואת <code>robot7.py</code> על ערכה אחת יום לפני.</div>
+        <h3 class="font-bold text-gray-800 mb-2">לכל צוות (ערכה לצוות של 3–4)</h3><ul class="space-y-1"><li>📋 הערכה משיעור 6</li><li>📋 מגש: מים + אדמה יבשה + כפית</li></ul>
+        <h3 class="font-bold text-gray-800 mt-4 mb-2">לכיתה</h3><ul class="space-y-1"><li>🖥 <code>lesson-07-el.pptx</code> (10 שקפים)</li><li>🎲 מערכת ההשקיה האנושית: כרטיסים 20 / 50 / 70 / 90 · כלל "אם יותר מ-60 – יבש!" + כלל באגי · כוס אדומה + ירוקה</li><li>💾 <code>main.py</code> מצב 7 על כל בקר</li></ul>
+        <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 mt-4 text-xs">⚠️ <code>main.py</code> מצב 7: כיול במגע (חיישן באוויר ← נוגעים, במים ← נוגעים). ד': המדריך/ה משנה את <code>TON</code> במקרן.</div>
       </div>
-      <div>
-        <p class="font-black text-gray-800 mb-1">🐍 robot7.py – הילדים לוחצים F5</p>
-        <p class="text-xs mb-2">עם "התוכנה האחת": <code>LESSON = 7</code>. עד אז – הקובץ הזה במחשב של כל צוות:</p>
-<pre class="bg-gray-50 border rounded-xl p-3 text-xs overflow-x-auto">import time
-from soil_moisture_driver import SoilMoistureSensor
-from touch_driver import TouchSensor
-from ws2812_driver import WS2812LED
-from buzzer_driver import PassiveBuzzer
-
-TON = 1000   # the robot's voice: 400 - 2000
-
-soil = SoilMoistureSensor(pin_num=6)
-touch = TouchSensor(pin_num=4)
-led = WS2812LED(pin_num=48, brightness=0.2)
-buzzer = PassiveBuzzer(pin_num=5)
-
-def wait_for_touch():
-    while touch.is_touched():
-        time.sleep_ms(50)
-    while not touch.is_touched():
-        time.sleep_ms(50)
-    buzzer.alarm_beep(count=1, freq=1000, beep_ms=80)
-    while touch.is_touched():
-        time.sleep_ms(50)
-    time.sleep_ms(300)
-
-led.red()             # 1. sensor in AIR - touch
-wait_for_touch()
-soil.calibrate_dry()
-led.green()           # 2. sensor in WATER - touch
-wait_for_touch()
-soil.calibrate_wet()
-
-last_alarm = 0
-while True:
-    if soil.read_percent() &lt; 30:      # dry -> shout
-        led.red()
-        if time.time() - last_alarm &gt;= 3:
-            buzzer.alarm_beep(count=3, freq=TON, beep_ms=100)
-            last_alarm = time.time()
-    else:
-        led.green()
-    time.sleep(1)</pre>
-      </div>
+      <div class="space-y-3"><div><p class="font-black text-gray-800 mb-1">🔊 השינוי האחד – בראש <code>main.py</code></p><pre class="bg-gray-50 border rounded-xl p-3 text-xs overflow-x-auto">LESSON = 7
+TRACK = &quot;elem&quot;
+TON = 880     # the robot&#x27;s voice: 400-2000</pre></div></div>
     </div>
+  </div>
+
+  <div class="bg-white rounded-3xl shadow-lg overflow-hidden">
+    <div class="bg-indigo-700 text-white p-6"><h2 class="text-2xl font-black">🖥 המצגת – איך להשתמש בה</h2></div>
+    <div class="p-6 text-sm text-gray-600 space-y-2"><p><b>10 שקפים:</b> 1 פתיחה · 2 קלט-עיבוד-פלט · 3 כן/לא או מספר (0–100) · 4 תנאי – קוראים בעברית · 5 שוב ושוב · <b>6 בתוך הבקר + משחק</b> · 7 Beewise · 8 המעשי · 9 חם בחממה (בעל-פה) · 10 סיכום.</p>
+      <p class="text-xs text-gray-400">בכל שקף יש הערות דובר/ת מפורטות (View → Notes). השקפים המסומנים "אם יש זמן" – מדלגים בלי לפגוע ברצף.</p></div>
   </div>
 
   <div class="bg-white rounded-3xl shadow-lg overflow-hidden">
     <div class="bg-blue-700 text-white p-6"><h2 class="text-2xl font-black">💬 דיון מודרך</h2></div>
     <div class="p-6 space-y-4 text-sm">
-      <div class="bg-lime-50 border border-lime-300 rounded-xl p-4">
-        <p class="font-bold text-lime-800 mb-1">← חיבור לשיעור 6 (Teaser):</p>
-        <p class="text-gray-700">"הרובוט כבר יודע שהאדמה יבשה. איך הוא יגיד לנו?" ← צריך <b>פה</b> (זמזם) ו<b>פנים</b> (נורית). "ומי מחליט <b>מתי</b> לצעוק?" ← <b>מוח</b>.</p>
-      </div>
-      <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
-        <p class="font-bold text-blue-900 mb-1">🎲 מערכת ההשקיה האנושית (ליבה, 8 דק')</p>
-        <ol class="list-decimal list-inside text-gray-600 space-y-1">
-          <li><b>"החיישן"</b> מרים כרטיס מספר (גבוה = יבש, כמו אצלנו).</li>
-          <li><b>"המוח"</b> קורא את כרטיס הכלל ומחליט.</li>
-          <li><b>"הפנים"</b> מרימים כוס אדומה או ירוקה.</li>
-          <li>אם אדום – <b>"הברז"</b> שופך מעט מים לעציץ.</li>
-        </ol>
-        <p class="text-gray-600 mt-2">אחרי 3 סבבים מחליפים בשקט לכרטיס <b>הבאגי</b> ← הרובוט צועק כשרטוב! "מה השתבש?" – הכיתה מוצאת את הבאג.</p>
-      </div>
-      <div class="bg-white border-2 border-blue-300 rounded-xl p-4">
-        <p class="font-bold text-blue-900 mb-1">🌉 שאלת הדיון:</p>
-        <p class="text-xl text-gray-800 font-bold">"מה ההבדל בין רובוט שרק אומר מספר לבין רובוט שמחליט מה לעשות?"</p>
-      </div>
-      <div class="bg-green-50 border border-green-200 rounded-xl p-4">
-        <p class="font-bold text-green-900 mb-1">🇮🇱 Beewise – כוורת רובוטית</p>
-        <p class="text-gray-600">"יש חברה ישראלית שבנתה כוורת-רובוט: היא <b>מרגישה</b> מה קורה לדבורים, <b>חושבת</b>, ו<b>עושה</b> – מטפלת בהן לבד." צוות "שומר הכוורת" – זה הסטארטאפ שלכם!</p>
-      </div>
+      <div class="bg-lime-50 border border-lime-300 rounded-xl p-4"><p class="font-bold text-lime-800 mb-1">← חיבור לשיעור הקודם (Teaser):</p><p class="text-gray-700">"הרובוט יודע שיבש. איך הוא יחליט?" ← לפי כלל!</p></div>
+      <div class="bg-blue-50 border border-blue-200 rounded-xl p-4"><p class="font-bold text-blue-900 mb-1">🎲 מערכת ההשקיה האנושית (ליבה – שקף 6)</p><p class="text-gray-600">"חיישן" מרים מספר (0–100) ← "בקר" בודק את הכלל ← "פה" מצפצף ו"פנים" מרים/ה כוס. סבב באג: הכלל הפוך – מי מוצא?</p></div>
+      <div class="bg-white border-2 border-blue-300 rounded-xl p-4"><p class="font-bold text-blue-900 mb-1">🌉 שאלת הדיון:</p><p class="text-xl text-gray-800 font-bold">"רובוט שרק אומר מספר – או רובוט שמחליט. מה ההבדל?"</p></div>
+      <div class="bg-green-50 border border-green-200 rounded-xl p-4"><p class="font-bold text-green-900 mb-1">🇮🇱 Beewise (שקף 7)</p><p class="text-gray-600">כוורת שמרגישה (מצלמות) ← מחליטה ← מטפלת בדבורים. "שומר הכוורת – זה שלכם!"</p></div>
     </div>
   </div>
 
   <div class="bg-white rounded-3xl shadow-lg overflow-hidden">
     <div class="bg-slate-700 text-white p-6"><h2 class="text-2xl font-black">⏱ לוח זמנים – 90 דקות</h2></div>
-    <div class="divide-y divide-gray-100 text-sm text-gray-600">
-      <div class="p-6 flex gap-5">
-        <div class="flex-shrink-0 w-20 text-center"><div class="bg-green-100 text-green-800 font-black text-lg rounded-xl py-2">0–15</div></div>
-        <div><h3 class="text-lg font-black text-gray-800 mb-1">🎤 פתיחה – ☀️ + 📦 + 🔦</h3>
-          <ul class="space-y-1">
-            <li><b>(3') ☀️ דוח בוקר מהצמח:</b> "העין שלי אומרת ___".</li>
-            <li><b>(7') 📦 קופסת המסתורין:</b> את/ה נוגע/ת בחוט ← כחול + 2 צפצופים. "מה הרובוט הזה מרגיש? מה הוא עושה? מה הכלל שלו?" – הצוותים אומרים במילים.</li>
-            <li><b>(5') 🔦 פנס:</b> ילד/ה מכסה ופותח/ת – לאט ← מהבהב · מהר מאוד ← נראה קבוע · פתוח רוב הזמן ← בהיר. "הרובוט יודע רק דולק/כבוי – ככה הוא עושה נורית חלשה!"</li>
-          </ul></div>
-      </div>
-      <div class="p-6 flex gap-5">
-        <div class="flex-shrink-0 w-20 text-center"><div class="bg-blue-100 text-blue-800 font-black text-lg rounded-xl py-2">15–30</div></div>
-        <div><h3 class="text-lg font-black text-gray-800 mb-1">💬 דיון</h3><p>מערכת ההשקיה האנושית · אומר מול מחליט · Beewise.</p></div>
-      </div>
-      <div class="p-6 flex gap-5">
-        <div class="flex-shrink-0 w-20 text-center"><div class="bg-purple-100 text-purple-800 font-black text-lg rounded-xl py-2">30–55</div></div>
-        <div><h3 class="text-lg font-black text-gray-800 mb-1">💻 לומדה – זוגות</h3>
-          <ol class="list-decimal list-inside space-y-1">
-            <li>מיון: מרגיש / חושב / עושה (חיישן, לוח, זמזם, נורית, חוט מגע)</li>
-            <li>חזק או חלש – נורית שנדלקת ונכבית לאט ומהר</li>
-            <li>3 כרטיסי כלל – מסדרים לפי הסדר: "אם יבש ← אדום + צעקה" / "אחרת ← ירוק"</li>
-            <li>סימולטור הנורית</li>
-            <li>Beewise – מה הכוורת מרגישה ועושה?</li>
-          </ol></div>
-      </div>
-      <div class="p-6 flex gap-5">
-        <div class="flex-shrink-0 w-20 text-center"><div class="bg-lime-100 text-lime-800 font-black text-lg rounded-xl py-2">55–85</div></div>
-        <div><h3 class="text-lg font-black text-gray-800 mb-1">🔌 מעשי – צוותים</h3>
-          <ul class="space-y-2">
-            <li><b>(6') חיווט זמזם:</b> רגל + ← 🟢 · השנייה ← ⚫. <b>בהשגחה צמודה</b> · בדיקה · כרטיס טייס · USB.</li>
-            <li><b>(14') המוח לוחץ F5 – כיול בנגיעה:</b> נורית אדומה ← חיישן <b>באוויר</b> ← נוגעים בכסף · נורית ירוקה ← חיישן <b>במים</b> ← נוגעים. עכשיו לאדמה היבשה ← <b>אדום + צעקה!</b> כל ילד/ה בתורו/ה משקה כפית ← הרובוט נרגע ← <b>ירוק</b>.</li>
-            <li><b>(5') השינוי הראשון – הקול של הרובוט:</b> משנים את <code>TON</code> (400 = נמוך, 2000 = גבוה) ← F5 ← כיול ← מקשיבים. <span class="text-xs">(ה'–ו': הצוות מקליד · ד': את/ה במקרן, הצוות מכתיב)</span></li>
-            <li><b>(5')</b> צילום שני המצבים.</li>
-          </ul>
-          <p class="mt-2 text-xs bg-gray-50 rounded-xl p-2"><b>🌿 בונוס – הצמח שצועק</b> ⚠️ (לבדוק קודם): חוט המגע לעציץ – נגיעה בצמח ← צפצוף.</p></div>
-      </div>
-      <div class="p-6 flex gap-5">
-        <div class="flex-shrink-0 w-20 text-center"><div class="bg-yellow-100 text-yellow-800 font-black text-lg rounded-xl py-2">85–90</div></div>
-        <div><h3 class="text-lg font-black text-gray-800 mb-1">🏁 סגירה</h3>
-          <ul class="space-y-1">
-            <li>🪪 <b>תעודה:</b> "הכלל שלי: אם ___ אז ___" · הקול שלי (נמוך/גבוה) · הצבעים שלי · כמה כפיות עד שנרגעתי?</li>
-            <li>🔮 <b>Teaser:</b> "מי ישקה כשאין אף אחד בכיתה? ואיך החקלאי ידע כשהוא בבית?"</li>
-          </ul>
-          <p class="mt-2 bg-amber-50 border border-amber-200 rounded-xl p-2"><b>⭐ משפט סגירה:</b> "היום הרובוט שלנו למד ש___, ובפרויקט שלנו זה יעזור ל___."</p></div>
-      </div>
-    </div>
+    <div class="divide-y divide-gray-100 text-sm text-gray-600"><div class="p-6 flex gap-5"><div class="flex-shrink-0 w-20 text-center"><div class="bg-green-100 text-green-800 font-black text-lg rounded-xl py-2">0–15</div></div><div class="flex-1"><h3 class="text-lg font-black text-gray-800 mb-1">🎤 פתיחה – שקפים 1–3</h3><p>☀️ דוח בוקר (עין מול רובוט) · מתג אור מול ווליום: "כן/לא או מספר?"</p></div></div><div class="p-6 flex gap-5"><div class="flex-shrink-0 w-20 text-center"><div class="bg-blue-100 text-blue-800 font-black text-lg rounded-xl py-2">15–30</div></div><div class="flex-1"><h3 class="text-lg font-black text-gray-800 mb-1">💬 דיון – שקפים 4–7</h3><p>"אם יבש – צועקים" בעברית · "שוב ושוב ושוב" · <b>🎲 מערכת ההשקיה האנושית</b> · Beewise.</p></div></div><div class="p-6 flex gap-5"><div class="flex-shrink-0 w-20 text-center"><div class="bg-purple-100 text-purple-800 font-black text-lg rounded-xl py-2">30–55</div></div><div class="flex-1"><h3 class="text-lg font-black text-gray-800 mb-1">💻 לומדה – זוגות</h3><ol class="list-decimal list-inside space-y-1"><li>כן/לא או מספר</li><li>שוב ושוב (סידור)</li><li>כרטיסי הכלל</li><li>בדקו את המוח</li><li>חם בחממה</li><li>Beewise</li></ol></div></div><div class="p-6 flex gap-5"><div class="flex-shrink-0 w-20 text-center"><div class="bg-lime-100 text-lime-800 font-black text-lg rounded-xl py-2">55–85</div></div><div class="flex-1"><h3 class="text-lg font-black text-gray-800 mb-1">🔌 מעשי – צוותים (שקף 8)</h3><ul class="space-y-2"><li><b>(5')</b> בדיקה + כרטיס + USB.</li><li><b>(15')</b> כיול במגע ← <b>"אם יבש – צועקים!"</b> · כל אחד/ת משקה בכפית ← ירוק.</li><li><b>(8') הקול של הרובוט</b> (<code>TON</code>): ה'–ו' מקלידים בליווי · ד' – המורה במקרן.</li></ul></div></div><div class="p-6 flex gap-5"><div class="flex-shrink-0 w-20 text-center"><div class="bg-yellow-100 text-yellow-800 font-black text-lg rounded-xl py-2">85–90</div></div><div class="flex-1"><h3 class="text-lg font-black text-gray-800 mb-1">🏁 סגירה – שקפים 9–10</h3><ul class="space-y-1"><li>🌡️ חם בחממה – בעל-פה: כל צוות אומר את הכלל שלו</li><li>🪪 תעודה</li><li>🔮 <b>Teaser:</b> "הרובוט צועק. מי ישקה?"</li></ul><p class="mt-2 bg-amber-50 border border-amber-200 rounded-xl p-2"><b>⭐ משפט סגירה (כוכב הצפון):</b> "היום הרובוט שלנו למד ש___, ובפרויקט שלנו זה יעזור ל___."</p></div></div></div>
   </div>
 
   <div class="bg-white rounded-3xl shadow-lg p-6 text-sm text-gray-600">
     <h2 class="text-xl font-black text-gray-900 mb-3">🛫 כרטיס הטייס – גרסה 3 (+1)</h2>
-    <ol class="list-decimal list-inside space-y-1">
-      <li class="text-gray-400">הכבל מנותק כשמחברים או מנתקים חוטים.</li>
-      <li class="text-gray-400">החיישן תמיד לאדום. הכתום – רק למסך.</li>
-      <li class="text-gray-400">אף חוט לא מחבר ישר אדום לשחור.</li>
-      <li class="text-gray-400">כל חוט מחבר מדבקה למדבקה באותו צבע.</li>
-      <li class="font-bold text-gray-800">הזמזם: + לירוק, השנייה לשחור · חוט המגע רחוק מהלוח.</li>
-    </ol>
+    <ol class="list-decimal list-inside space-y-1"><li class="text-gray-400">מחברים חוטים רק כשהסוללה וה-USB מנותקים.</li><li class="text-gray-400">אין קצר · לנורית תמיד נגד · הרגל הארוכה ל-+.</li><li class="text-gray-400">החיישן – רק לאדום 🔴. הכתום 🟠 – רק למסך.</li><li class="text-gray-400">חוקר/ת החושים בודק/ת כל חוט מול הכיתוב.</li><li class="font-bold text-gray-800">מים: מגש · רחוק מהלוח · משקים בכפית.</li></ol>
+    <p class="text-xs text-gray-400 mt-2">המוח קורא בקול · המדריך/ה חותם/ת · רק אז סוללה / USB.</p>
   </div>
 
   <div class="bg-white rounded-3xl shadow-lg overflow-hidden">
     <div class="bg-red-700 text-white p-6"><h2 class="text-2xl font-black">🚨 בעיות נפוצות</h2></div>
-    <div class="p-6"><table class="w-full text-sm"><tbody class="divide-y divide-gray-100 text-gray-600">
-      <tr><td class="p-2 font-bold w-1/3">הזמזם לוחש</td><td class="p-2">הרגליים הפוכות – להפוך.</td></tr>
-      <tr><td class="p-2 font-bold">הנורית תמיד אדומה</td><td class="p-2">הכיול התהפך (מים ואוויר התחלפו) – ⏹, F5, ולכייל שוב.</td></tr>
-      <tr><td class="p-2 font-bold">הכיול לא מתקדם</td><td class="p-2">נגעו בכסף בזמן ההפעלה – ⏹ ו-F5 בלי לגעת, ורק אז נגיעה.</td></tr>
-      <tr><td class="p-2 font-bold">"ומי ישקה?"</td><td class="p-2">"שאלה מעולה – זה בדיוק השיעור הבא!"</td></tr>
-      <tr><td class="p-2 font-bold">כל הכיתה מצפצפת</td><td class="p-2">שקט בתורות: צוות אחד בודק את הקול בכל פעם.</td></tr>
-      <tr><td class="p-2 font-bold">טעות הקלדה ב-TON</td><td class="p-2">רק ספרות, בלי רווח ובלי נקודה. אם נשבר – <kbd>Ctrl+Z</kbd>.</td></tr>
-    </tbody></table></div>
+    <div class="p-6"><table class="w-full text-sm"><tbody class="divide-y divide-gray-100 text-gray-600"><tr><td class="p-2 font-bold w-1/3">תמיד אדום</td><td class="p-2">הכיול התהפך – להפעיל מחדש ולכייל שוב.</td></tr><tr><td class="p-2 font-bold w-1/3">הזמזם שקט</td><td class="p-2">רגליים הפוכות / החוט הירוק לא במקום.</td></tr><tr><td class="p-2 font-bold w-1/3">ד' רוצים להקליד</td><td class="p-2">כל ילד/ה מקליד/ה ספרה אחת – בליווי.</td></tr></tbody></table></div>
   </div>
 
   <div class="bg-white rounded-3xl shadow-lg overflow-hidden">
     <div class="bg-green-800 text-white p-6"><h2 class="text-2xl font-black">🇮🇱 Beewise – רקע למדריך/ה</h2></div>
-    <div class="p-6 text-sm text-gray-600 space-y-2">
-      <p>סטארטאפ ישראלי שבנה כוורת רובוטית: חיישנים ומצלמות עוקבים אחרי הדבורים, והמערכת מחליטה ומטפלת בהן – גם כשאין דבוראי בשטח.</p>
-      <p><b>לילדים:</b> "בדיוק כמו הרובוט שלנו – מרגיש, חושב, עושה." שאלה: "איזה חוש הייתם מוסיפים לכוורת?"</p>
-      <p class="text-xs text-gray-400">בלי מספרים ביסודי. רקע מלא: <a href="../../teachers/teacher-07.html" class="underline">מערך שיעור 7 – חטיבה</a>.</p>
-    </div>
+    <div class="p-6 text-sm text-gray-600 space-y-2"><p>סטארטאפ ישראלי: כוורת רובוטית עם חיישנים ומצלמות שמחליטה ומטפלת בדבורים גם כשאין דבוראי. "מרגישה ← מחליטה ← עושה".</p></div>
   </div>
 
   <div class="bg-white rounded-3xl shadow-lg overflow-hidden">
     <div class="bg-lime-600 text-white p-6"><h2 class="text-2xl font-black">🌿 גיימיפיקציה – 55 עלים + "הקוד עובד!"</h2></div>
-    <div class="p-6 grid md:grid-cols-3 gap-4 text-sm text-gray-600">
-      <div class="bg-gray-50 rounded-xl p-4"><p class="font-bold text-gray-800 mb-1">💻 לומדה – 30</p><p>5 · 5 · 10 (כרטיסי כלל) · 5 · 5</p></div>
-      <div class="bg-gray-50 rounded-xl p-4"><p class="font-bold text-gray-800 mb-1">🔌 מעשי – 20</p><p>חיווט זמזם 5 · כיול + צעקה 10 · הקול של הרובוט 5</p><p class="text-xs text-gray-400 mt-1">באדג' "הקוד עובד!" – כשהרובוט מאדים ומוריק לבד</p></div>
-      <div class="bg-gray-50 rounded-xl p-4"><p class="font-bold text-gray-800 mb-1">🏁 סגירה – 5</p><p>תעודה + ניחוש ה-Teaser</p></div>
-    </div>
+    <div class="p-6 grid md:grid-cols-3 gap-4 text-sm text-gray-600"><div class="bg-gray-50 rounded-xl p-4"><p class="font-bold text-gray-800 mb-1">💻 לומדה – 40</p><p>כן/לא 10 · שוב ושוב 10 · כרטיסי כלל 5 · מוח 5 · חממה 5 · Beewise 5</p></div><div class="bg-gray-50 rounded-xl p-4"><p class="font-bold text-gray-800 mb-1">🔌 מעשי – 10</p><p>כיול 4 · צועקים 3 · הקול 3</p></div><div class="bg-gray-50 rounded-xl p-4"><p class="font-bold text-gray-800 mb-1">🏁 תעודה – 5</p><p>הכלל · הצליל · המספר</p></div></div>
   </div>
 
   <div class="bg-white rounded-3xl shadow-lg overflow-hidden">
     <div class="bg-orange-600 text-white p-6"><h2 class="text-2xl font-black">♿ התאמות</h2></div>
     <div class="p-6 space-y-6 text-sm text-gray-600">
       <div class="grid md:grid-cols-3 gap-6">
-        <div><h3 class="font-bold text-red-700 mb-2">🐢 תקועים</h3><ul class="space-y-1"><li>• רק נורית, בלי זמזם</li><li>• משפט אחד: "אם יבש – צועקים"</li></ul></div>
-        <div><h3 class="font-bold text-blue-700 mb-2">🚀 מתקדמים</h3><ul class="space-y-1"><li>• "איזה עוד כלל הרובוט שלכם צריך?" (יבש מאוד ← צעקה ארוכה)</li><li>• הצמח שצועק</li></ul></div>
-        <div><h3 class="font-bold text-orange-700 mb-2">🌍 ריבוי שפות</h3><ul class="space-y-1"><li>• אם = إذا · צועק = يصرخ</li><li>• מערכת ההשקיה האנושית עובדת בלי שפה</li></ul></div>
+        <div><h3 class="font-bold text-red-700 mb-2">🐢 תקועים</h3><ul class="space-y-1"><li>• רק נורית (בלי זמזם)</li></ul></div>
+        <div><h3 class="font-bold text-blue-700 mb-2">🚀 מתקדמים</h3><ul class="space-y-1"><li>• (ו') צליל שונה ל"כמעט יבש"</li></ul></div>
+        <div><h3 class="font-bold text-orange-700 mb-2">🌍 ריבוי שפות</h3><ul class="space-y-1"><li>• אם = إذا · אחרת = وإلا</li></ul></div>
       </div>
-      <div class="grid md:grid-cols-2 gap-6">
-        <div class="bg-gray-50 rounded-2xl p-4"><h3 class="font-bold text-gray-800 mb-2">🎈 כיתה ד'</h3>
-          <ul class="space-y-1"><li>• שינוי הקול – את/ה מקליד/ה במקרן, הצוות בוחר "נמוך / בינוני / גבוה"</li><li>• לומדה: שלבים 1, 3 יחד על המסך המשותף</li></ul></div>
-        <div class="bg-gray-50 rounded-2xl p-4"><h3 class="font-bold text-gray-800 mb-2">🎚️ אם אין זמן</h3>
-          <p><b>ליבה – לא מוותרים:</b> מערכת ההשקיה האנושית · חיווט הזמזם · כרטיס טייס · אדום/ירוק על הרובוט · משפט סגירה. <b>מתקצר ראשון:</b> הלומדה, אחר כך הפנס.</p></div>
-      </div>
+      <div class="bg-gray-50 rounded-2xl p-4"><h3 class="font-bold text-gray-800 mb-2">🎚️ אם אין זמן</h3><p><b>ליבה:</b> מערכת ההשקיה האנושית · "אם יבש – צועקים" על הרובוט · כרטיס טייס. <b>מתקצר ראשון:</b> החממה והלומדה.</p></div>
     </div>
   </div>
 
   <div class="bg-white rounded-3xl shadow-lg p-6">
     <h2 class="text-2xl font-black text-gray-900 mb-4">📝 הערות לשיעור</h2>
-    <textarea rows="5" placeholder="אילו קולות בחרו? מי פתר את קופסת המסתורין?" class="w-full border-2 border-gray-200 rounded-2xl p-4 text-lg resize-none focus:border-slate-400 focus:outline-none" onchange="saveNotes(this.value)" id="notes-area"></textarea>
+    <textarea rows="5" placeholder="איזה צליל בחר כל צוות?" class="w-full border-2 border-gray-200 rounded-2xl p-4 text-lg resize-none focus:border-slate-400 focus:outline-none" onchange="saveNotes(this.value)" id="notes-area"></textarea>
     <p class="text-xs text-gray-400 mt-1">נשמר אוטומטית</p>
   </div>
 

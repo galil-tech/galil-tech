@@ -12,14 +12,14 @@
 
 <div class="bg-slate-800 text-white py-5 px-8 flex flex-wrap justify-between items-center sticky top-0 z-50 shadow-lg gap-3">
   <div>
-    <span class="text-xs text-slate-400">מערך שיעור · מסלול חטיבה · פאזה 2 · 🤖 אקדמיית הרובוטים 2/4</span>
-    <h1 class="text-2xl font-black">שיעור 6 – הרובוט מקבל חושים 👃</h1>
+    <span class="text-xs opacity-75">מערך שיעור · מסלול חטיבה · פאזה 2 · 🤖 אקדמיית הרובוטים 2/4</span>
+    <h1 class="text-2xl font-black">שיעור 6 – המוח הירוק: מבוא לתורת הבקרה 🌿👃</h1>
   </div>
   <div class="flex gap-3 flex-wrap">
     <span class="bg-white/20 px-4 py-2 rounded-xl text-sm">⏱ 90 דקות</span>
     <span class="bg-blue-500 px-4 py-2 rounded-xl text-sm font-bold">פאזה 2 – צמיחה</span>
     <a href="../lessons/lesson-06.html" target="_blank" class="bg-white text-slate-900 px-4 py-2 rounded-xl text-sm font-bold hover:bg-gray-100">👁 פתח לומדה</a>
-    <a href="../presentations/lesson-06-slides.html" target="_blank" class="bg-green-700 text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-green-600">🖥 שקפים</a>
+    <a href="../presentations/lesson-06-mid.pptx" download class="bg-green-700 text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-green-600">🖥 מצגת (PowerPoint)</a>
     <a href="../index.html" class="bg-slate-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-slate-500">← דף בית</a>
   </div>
 </div>
@@ -29,29 +29,21 @@
   <div class="bg-sky-50 border-2 border-sky-300 rounded-3xl p-6 text-sm text-gray-700">
     <p class="font-black text-sky-900 text-lg mb-3">⚡ השיעור בקצרה</p>
     <div class="grid md:grid-cols-3 gap-4">
-      <div><p class="text-xs text-gray-500">המשפט של השיעור</p><p class="text-xl font-black text-sky-900">"מרגיש"</p><p class="text-xs">מרגיש → חושב → עושה</p></div>
-      <div><p class="text-xs text-gray-500">הרובוט מקבל</p><p class="font-bold">👃 חושים: חיישן לחות + חוט מגע</p></div>
-      <div><p class="text-xs text-gray-500">רגע השיא</p><p class="font-bold">הרובוט מודד את האדמה של הצמח שלנו</p></div>
+      <div><p class="text-xs text-gray-500">המשפט של השיעור</p><p class="text-xl font-black text-sky-900">"מרגיש → חושב → עושה"</p></div>
+      <div><p class="text-xs text-gray-500">הרובוט מקבל</p><p class="font-bold">👃 חושים + נסיעת מבחן בכל האיברים</p></div>
+      <div><p class="text-xs text-gray-500">רגע השיא</p><p class="font-bold">נגיעה בחוט ← הרובוט מנגן: חוג הבקרה הקטן הראשון</p></div>
     </div>
-    <p class="mt-4"><b>שלב Use בסולם Use → Modify → Create:</b> מריצים קוד מוכן וקוראים ערכים. <b>אין כתיבת קוד היום.</b> רכיבים חדשים: חיישן לחות + חוט מגע (שניהם חושים).</p>
+    <p class="mt-4"><b>הרצאה (מהשטח):</b> מה זה רובוט · למה חסה הידרופונית צריכה בקרה · <b>חוג פתוח מול חוג סגור</b> · משוב · רצוי/מצוי/שגיאה · IPO · 4 מרכיבי הבקרה. <b>מעשי:</b> "נסיעת מבחן" – 5 תוכניות מוכנות (Use) + משימת בלש. <b>סטארטאפ:</b> Phytech – חוג סגור בשדה.</p>
+    <p class="mt-3 text-xs text-gray-500">📐 מקור: תוכנית השטח "שלב טק" (התוכן והמצגת) + אקדמיית הרובוטים (המבנה, הערכה והמשחק) – <code>docs/phase2-plan.md</code> גרסה 2.0.</p>
   </div>
 
   <div class="bg-white rounded-3xl shadow-lg overflow-hidden">
     <div class="bg-slate-700 text-white p-6"><h2 class="text-2xl font-black">🎯 מטרות השיעור</h2><p class="text-slate-300 text-sm">בסוף השיעור התלמיד/ה...</p></div>
     <div class="p-6 grid md:grid-cols-2 gap-6 text-sm text-gray-600">
-      <div><h3 class="font-bold text-gray-700 mb-2">ידע ומושגים</h3><ul class="space-y-2">
-        <li>✅ חיישן = חוש שהופך את העולם למספר</li>
-        <li>✅ שני סוגי קלט: <b>כן/לא</b> (מגע) ו<b>מספר</b> (לחות 0–65535)</li>
-        <li>✅ בחיישן שלנו: <b>מספר גבוה = יבש</b></li></ul></div>
-      <div><h3 class="font-bold text-gray-700 mb-2">מיומנויות</h3><ul class="space-y-2">
-        <li>🔧 מחווט/ת חיישן לחות (3 חוטים) + חוט מגע</li>
-        <li>🔧 מריץ/ה קוד מוכן ב-Thonny (F5) וקורא/ת ערכים</li>
-        <li>🔧 בודק/ת חיישן מחוץ לאדמה לפני שמודדים בה</li></ul></div>
-      <div><h3 class="font-bold text-gray-700 mb-2">חשיבה</h3><ul class="space-y-2">
-        <li>💭 מזהה ערך "לא הגיוני" ומנחש/ת סיבה (חוט רופף, חיישן לא עמוק)</li></ul></div>
-      <div><h3 class="font-bold text-gray-700 mb-2">גיימיפיקציה</h3><ul class="space-y-2">
-        <li>🌿 עד <b>100 עלים</b></li>
-        <li>🪪 תעודה: מה אני מרגיש + 3 המספרים שלי</li></ul></div>
+      <div><h3 class="font-bold text-gray-700 mb-2">ידע ומושגים</h3><ul class="space-y-1"><li>✅ רובוט = חש, מחליט ופועל – לבד</li><li>✅ <b>חוג פתוח</b> (עיוור) מול <b>חוג סגור</b> (משוב)</li><li>✅ רצוי · מצוי · שגיאה · היסטרזיס (אתגר)</li><li>✅ 4 מרכיבים: מטרה, חיישן, בקר, מפעיל</li></ul></div>
+      <div><h3 class="font-bold text-gray-700 mb-2">מיומנויות</h3><ul class="space-y-1"><li>🔧 מחווט/ת חיישן לחות, זמזם, חוט מגע (ו-Servo)</li><li>🔧 מריץ/ה 5 תוכניות ב-Thonny ומשנה מספר אחד בכל אחת</li></ul></div>
+      <div><h3 class="font-bold text-gray-700 mb-2">חשיבה</h3><ul class="space-y-1"><li>💭 מסווג/ת מכשירים מהבית לפתוח/סגור</li><li>💭 מזהה באיזו תוכנית קלט משפיע על פלט</li></ul></div>
+      <div><h3 class="font-bold text-gray-700 mb-2">גיימיפיקציה</h3><ul class="space-y-1"><li>🌿 עד <b>100 עלים</b></li><li>🪪 תעודה: פתוח/סגור · צבע · מנגינה · 3 מספרים</li></ul></div>
     </div>
   </div>
 
@@ -59,166 +51,99 @@
     <div class="bg-teal-700 text-white p-6"><h2 class="text-2xl font-black">🧰 הכנה וציוד</h2></div>
     <div class="p-6 grid md:grid-cols-2 gap-6 text-sm text-gray-600">
       <div>
-        <h3 class="font-bold text-gray-800 mb-2">לכל צוות</h3>
-        <ul class="space-y-1">
-          <li>📋 הערכה המאומצת + כבל USB-C של נתונים</li>
-          <li>📋 שטיח עבודה · כרטיס טייס · תעודת הרובוט</li>
-          <li>📋 מגש עם 2 כוסות: <b>מים</b> + <b>אדמה מהצמח</b> (או השתיל האישי)</li>
-          <li>📋 חוט מגע מודבק לנייר כסף על קרטון – <b>רחוק מהלוח</b></li>
-          <li>📋 מחשב עם Thonny</li>
-        </ul>
-        <h3 class="font-bold text-gray-800 mt-4 mb-2">לכיתה</h3>
-        <ul class="space-y-1">
-          <li>📋 חבל / נייר דבק על הרצפה מסומן <b>0 ← 65535</b> (ציר מספרים)</li>
-          <li>📋 <b>ערכת המדריך/ה</b> מחוברת וקוראת לחות – למדידה מול הכיתה</li>
-        </ul>
-        <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 mt-4 text-xs">⚠️ להריץ את הקוד על ערכה אחת יום לפני. ⛔ רק Thonny – לא Arduino IDE (מוחק את הדרייברים).</div>
+        <h3 class="font-bold text-gray-800 mb-2">לכל צוות (ערכה לצוות של 3–4)</h3><ul class="space-y-1"><li>📋 הערכה: בקר + הרחבה · חיישן לחות · זמזם · חוט מגע · Servo</li><li>📋 מגש: כוס מים + כוס אדמה מהצמח + כפית</li><li>📋 כרטיס טייס · תעודה · שטיח</li></ul>
+        <h3 class="font-bold text-gray-800 mt-4 mb-2">לכיתה</h3><ul class="space-y-1"><li>🖥 <code>lesson-06-mid.pptx</code></li><li>🎲 "בואו נהיה הבקר": כרטיסים 30 / 50 / 70 · כרטיס מטרה "50%"</li><li>💾 5 קבצי התוכניות על כל בקר (או להעתיק מכאן)</li></ul>
+        <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 mt-4 text-xs">⚠️ <b>חיישן האור (שקף 10 במקור) הוחלף בחיישן הלחות</b> עד שיגיע לערכה. להריץ את 5 התוכניות על ערכה אחת יום לפני. Servo מאפס את הלוח? כבל USB איכותי.</div>
       </div>
-      <div>
-        <p class="font-black text-gray-800 mb-1">🐍 הקוד של היום (Use – מריצים, לא כותבים)</p>
-<pre class="bg-gray-50 border rounded-xl p-3 text-xs overflow-x-auto">import time
+      <div class="space-y-3"><div><p class="font-black text-gray-800 mb-1">💡 1 – נורית בצבע הצוות</p><pre class="bg-gray-50 border rounded-xl p-3 text-xs overflow-x-auto">from ws2812_driver import WS2812LED
+led = WS2812LED(pin_num=48, brightness=0.2)
+led.blue()          # change: red / green / yellow / blue</pre></div><div><p class="font-black text-gray-800 mb-1">💧 2 – חיישן לחות</p><pre class="bg-gray-50 border rounded-xl p-3 text-xs overflow-x-auto">import time
 from soil_moisture_driver import SoilMoistureSensor
-from touch_driver import TouchSensor
 soil = SoilMoistureSensor(pin_num=6)
-touch = TouchSensor(pin_num=4)   # don't touch while starting!
 while True:
-    print(soil.read_raw(), touch.is_touched())
-    time.sleep(1)</pre>
-        <p class="text-xs text-gray-500 mt-2">כשתגיע "התוכנה האחת": <code>LESSON = 6</code>, <code>TRACK = "mid"</code>.</p>
-        <p class="text-xs text-gray-500">Thonny: Tools → Options → Interpreter → MicroPython (ESP32) + הפורט · ⏹ ← מופיע <code>&gt;&gt;&gt;</code> = מחוברים.</p>
-      </div>
+    print(soil.read_raw())      # high = dry
+    time.sleep(1)               # change: 0.2</pre></div><div><p class="font-black text-gray-800 mb-1">🎵 3 – זמזם מנגן</p><pre class="bg-gray-50 border rounded-xl p-3 text-xs overflow-x-auto">import time
+from buzzer_driver import PassiveBuzzer
+buzzer = PassiveBuzzer(pin_num=5)
+NOTES = [262, 294, 330, 349, 392]   # do re mi fa sol – change!
+for f in NOTES:
+    buzzer.play_tone(f, 300)
+    time.sleep(0.05)</pre></div><div><p class="font-black text-gray-800 mb-1">👆 4 – מגע ← זמזם</p><pre class="bg-gray-50 border rounded-xl p-3 text-xs overflow-x-auto">import time
+from touch_driver import TouchSensor
+from buzzer_driver import PassiveBuzzer
+touch = TouchSensor(pin_num=4)      # don&#x27;t touch while starting!
+buzzer = PassiveBuzzer(pin_num=5)
+TON = 880                           # change: 400-2000
+while True:
+    if touch.is_touched():
+        buzzer.play_tone(TON, 200)
+    time.sleep_ms(50)</pre></div><div><p class="font-black text-gray-800 mb-1">🦾 5 – Servo ⚠️ (לבדוק ערכים)</p><pre class="bg-gray-50 border rounded-xl p-3 text-xs overflow-x-auto">import time
+from machine import Pin, PWM
+servo = PWM(Pin(15), freq=50)
+def angle(a):                        # 0..180 degrees
+    servo.duty_u16(int(1638 + a * (8192 - 1638) / 180))
+angle(0);  time.sleep(1)
+angle(90); time.sleep(1)             # change the angle</pre></div></div>
     </div>
+  </div>
+
+  <div class="bg-white rounded-3xl shadow-lg overflow-hidden">
+    <div class="bg-indigo-700 text-white p-6"><h2 class="text-2xl font-black">🖥 המצגת – איך להשתמש בה</h2></div>
+    <div class="p-6 text-sm text-gray-600 space-y-2"><p><b>12 שקפים.</b> פתיחה: 1–2 (מי ישקה בחופשה? · למה הידרופוניקה צריכה בקרה) · דיון: 3–9 (פתוח/סגור · משוב · חממה · IPO · אדם מול רובוט · <b>בואו נהיה הבקר</b>) · <b>10 – Phytech</b> · <b>11 – 5 התוכניות</b> · <b>12 – חיווט בטוח + כרטיס טייס</b>.</p><p><b>"אם יש זמן":</b> 7 (IPO) ו-8 (אנטומיה), אם הכיתה כבר שולטת.</p>
+      <p class="text-xs text-gray-400">בכל שקף יש הערות דובר/ת מפורטות (View → Notes). השקפים המסומנים "אם יש זמן" – מדלגים בלי לפגוע ברצף.</p></div>
   </div>
 
   <div class="bg-white rounded-3xl shadow-lg overflow-hidden">
     <div class="bg-blue-700 text-white p-6"><h2 class="text-2xl font-black">💬 דיון מודרך</h2></div>
     <div class="p-6 space-y-4 text-sm">
-      <div class="bg-lime-50 border border-lime-300 rounded-xl p-4">
-        <p class="font-bold text-lime-800 mb-1">← חיבור לשיעור 5.5:</p>
-        <p class="text-gray-700">"בפעם הקודמת הלב של הרובוט התחיל לפעום. אבל הוא עוד לא מרגיש כלום. מה זה בכלל 'להרגיש' בשביל מכונה?"</p>
-      </div>
-      <div class="bg-white border-2 border-blue-300 rounded-xl p-4">
-        <p class="font-bold text-blue-900 mb-1">🌉 שאלת הדיון:</p>
-        <p class="text-xl text-gray-800 font-bold">"לנו יש 5 חושים. אילו חושים צריך הרובוט שלכם כדי לבצע את המשימה – ומה כל חוש יגיד לו?"</p>
-      </div>
-      <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
-        <p class="font-bold text-blue-900 mb-1">🎲 הרובוט העיוור (בונוס, 5 דק')</p>
-        <p class="text-gray-600">תלמיד/ה בעיניים עצומות = רובוט בלי חושים, צריך/ה להגיע לעציץ. <b>סבב 1:</b> "החיישן" אומר רק "כן/לא" (קרוב?). <b>סבב 2:</b> "החיישן" אומר מספר 1–10. ← "מה עזר יותר? למה?" → <b>כן/לא מול מספר.</b></p>
-      </div>
-      <div class="bg-green-50 border border-green-200 rounded-xl p-4">
-        <p class="font-bold text-green-900 mb-1">🇮🇱 Phytech על הלוח</p>
-        <p class="text-gray-600">ממלאים יחד: <b>מרגיש</b> – הדנדרומטר על הגזע · <b>חושב</b> – המחשב בענן · <b>עושה</b> – התראה לחקלאי. "גם לרובוט שלכם יש חוש. מה הוא מודד?"</p>
-      </div>
+      <div class="bg-lime-50 border border-lime-300 rounded-xl p-4"><p class="font-bold text-lime-800 mb-1">← חיבור לשיעור הקודם (Teaser):</p><p class="text-gray-700">"הרמזור של הבקר עבד לפי שעון – הוא לא בדק אם יש מכונית." ← זה <b>חוג פתוח</b>. היום: מערכת שבודקת.</p></div>
+      <div class="bg-blue-50 border border-blue-200 rounded-xl p-4"><p class="font-bold text-blue-900 mb-1">🎲 בואו נהיה הבקר (ליבה, 8 דק')</p><p class="text-gray-600">3 תלמידים: <b>"חיישן"</b> מרים כרטיס (30 / 50 / 70) · <b>"בקר"</b> משווה למטרה (50%) · <b>"משאבה"</b> קמה או יושבת. אתגר (שקף 9): נדלקת ב-49 ונכבית ב-50 – מה יקרה? ← <b>היסטרזיס</b>: 45 / 55.</p></div>
+      <div class="bg-white border-2 border-blue-300 rounded-xl p-4"><p class="font-bold text-blue-900 mb-1">🌉 שאלת הדיון:</p><p class="text-xl text-gray-800 font-bold">"מזגן עם תרמוסטט – רובוט או לא? חוג פתוח או סגור?"</p></div>
+      <div class="bg-green-50 border border-green-200 rounded-xl p-4"><p class="font-bold text-green-900 mb-1">🇮🇱 Phytech – חוג סגור בשדה (שקף 10)</p><p class="text-gray-600">חיישן על הגזע מודד ← משווה ← החקלאי מקבל המלצה ← ושוב מודד. "איך הם יודעים שעץ צמא לפני שרואים?"</p></div>
     </div>
   </div>
 
   <div class="bg-white rounded-3xl shadow-lg overflow-hidden">
     <div class="bg-slate-700 text-white p-6"><h2 class="text-2xl font-black">⏱ לוח זמנים – 90 דקות</h2></div>
-    <div class="divide-y divide-gray-100 text-sm text-gray-600">
-      <div class="p-6 flex gap-5">
-        <div class="flex-shrink-0 w-20 text-center"><div class="bg-green-100 text-green-800 font-black text-lg rounded-xl py-2">0–15</div></div>
-        <div><h3 class="text-lg font-black text-gray-800 mb-1">🎤 פתיחה – 🎲 ציר מספרים אנושי</h3>
-          <p>3 תלמידים נעמדים על הציר 0–65535 – איפה יהיה המספר של <b>אוויר</b>? של <b>מים</b>? של <b>האדמה של הצמח</b>? את/ה מודד/ת בערכה שלך מול הכיתה ← מי צדק? (זו התשובה ל-Teaser: גבוה = יבש.)</p>
-          <p class="mt-1">חזרה (2 דק'): "סגור – אבל לא קצר" + 3 השורות של כרטיס הטייס.</p></div>
-      </div>
-      <div class="p-6 flex gap-5">
-        <div class="flex-shrink-0 w-20 text-center"><div class="bg-blue-100 text-blue-800 font-black text-lg rounded-xl py-2">15–30</div></div>
-        <div><h3 class="text-lg font-black text-gray-800 mb-1">💬 דיון</h3><p>חושים של הרובוט · הרובוט העיוור · Phytech.</p></div>
-      </div>
-      <div class="p-6 flex gap-5">
-        <div class="flex-shrink-0 w-20 text-center"><div class="bg-purple-100 text-purple-800 font-black text-lg rounded-xl py-2">30–55</div></div>
-        <div><h3 class="text-lg font-black text-gray-800 mb-1">💻 לומדה – זוגות</h3>
-          <ol class="list-decimal list-inside space-y-1">
-            <li>חושים של אדם מול חושים של רובוט</li>
-            <li>כן/לא או מספר? – כפתור מול מחוג</li>
-            <li>סליידר לחות ← מספר: ככל שרטוב יותר, המספר <b>יורד</b></li>
-            <li>סידור 4 שורות קוד לפי הסדר הנכון (import ← יצירה ← לולאה ← הדפסה)</li>
-            <li>Phytech על כרטיס מרגיש-חושב-עושה</li>
-          </ol>
-          <p class="mt-2 text-xs text-gray-500">👨‍🏫 שלב 4: "אפשר להדפיס לפני שיצרנו את החיישן?" – זה כל הרעיון של סדר.</p></div>
-      </div>
-      <div class="p-6 flex gap-5">
-        <div class="flex-shrink-0 w-20 text-center"><div class="bg-lime-100 text-lime-800 font-black text-lg rounded-xl py-2">55–85</div></div>
-        <div><h3 class="text-lg font-black text-gray-800 mb-1">🔌 מעשי – צוותים (תפקידים חדשים!)</h3>
-          <ul class="space-y-2">
-            <li><b>(10') חיווט:</b> מהנדס/ת הזרימה מחבר/ת – חיישן: VCC ← 3V3 · GND ← GND · AOUT ← GPIO 6. חוט מגע ← GPIO 4.</li>
-            <li><b>(3') בדיקה:</b> חוקר/ת החושים בודק/ת כל חוט מול הכיתוב · המוח קורא/ת את כרטיס הטייס · את/ה מאשר/ת ← USB.</li>
-            <li><b>(12') F5 – קודם מחוץ לאדמה:</b> חיישן <b>באוויר</b> ← <b>בכוס מים</b> ← ורק אז <b>באדמה של הצמח</b>. נוגעים בחוט המגע ← True.</li>
-            <li><b>(3') השינוי הראשון:</b> <code>time.sleep(1)</code> ← <code>0.2</code>. "מה השתנה? מתי זה טוב ומתי מיותר?"</li>
-            <li><b>(2') תעודה:</b> 3 המספרים.</li>
-          </ul>
-          <p class="mt-2 text-xs bg-gray-50 rounded-xl p-2"><b>🩺 למי שסיים – בית חולים לתקלות:</b> את/ה מנתק/ת בשקט את AOUT בערכה שלהם ← "המספר קופץ! מה קרה?" הצוות מאבחן ומתקן. <b>לעולם לא 5V ולא קצר.</b></p></div>
-      </div>
-      <div class="p-6 flex gap-5">
-        <div class="flex-shrink-0 w-20 text-center"><div class="bg-yellow-100 text-yellow-800 font-black text-lg rounded-xl py-2">85–90</div></div>
-        <div><h3 class="text-lg font-black text-gray-800 mb-1">🏁 סגירה</h3>
-          <ul class="space-y-1">
-            <li>🪪 <b>תעודה:</b> "אני מרגיש ___" + אוויר / מים / אדמה.</li>
-            <li>🔮 <b>Teaser:</b> "הרובוט כבר <b>יודע</b> שהאדמה יבשה. איך הוא יגיד לנו?"</li>
-          </ul>
-          <p class="mt-2 bg-amber-50 border border-amber-200 rounded-xl p-2"><b>⭐ משפט סגירה:</b> "היום הרובוט שלנו למד ש___, ובפרויקט שלנו זה יעזור ל___."</p></div>
-      </div>
-    </div>
+    <div class="divide-y divide-gray-100 text-sm text-gray-600"><div class="p-6 flex gap-5"><div class="flex-shrink-0 w-20 text-center"><div class="bg-green-100 text-green-800 font-black text-lg rounded-xl py-2">0–15</div></div><div class="flex-1"><h3 class="text-lg font-black text-gray-800 mb-1">🎤 פתיחה – שקפים 1–2</h3><p>Teaser מ-5.5 · "אם נצא לחופשה – מי ישקה את החסה?" · <b>רובוט או לא?</b> מטחנת קפה, שואב רובוטי, מזגן (דיון!).</p></div></div><div class="p-6 flex gap-5"><div class="flex-shrink-0 w-20 text-center"><div class="bg-blue-100 text-blue-800 font-black text-lg rounded-xl py-2">15–30</div></div><div class="flex-1"><h3 class="text-lg font-black text-gray-800 mb-1">💬 דיון – שקפים 3–10</h3><p>חוג פתוח מול סגור – מיון מכשירים מהבית · משוב, רצוי/מצוי/שגיאה · <b>🎲 בואו נהיה הבקר</b> · Phytech.</p></div></div><div class="p-6 flex gap-5"><div class="flex-shrink-0 w-20 text-center"><div class="bg-purple-100 text-purple-800 font-black text-lg rounded-xl py-2">30–55</div></div><div class="flex-1"><h3 class="text-lg font-black text-gray-800 mb-1">💻 לומדה – זוגות</h3><ol class="list-decimal list-inside space-y-1"><li>רובוט או לא</li><li>חוג פתוח / סגור</li><li>אדם צמא ↔ הרובוט (4 מרכיבים)</li><li>בואו נהיה הבקר – 4 שאלות (כולל היסטרזיס)</li><li>סליידר החיישן (גבוה = יבש)</li><li>משימת הבלש</li><li>Phytech</li></ol></div></div><div class="p-6 flex gap-5"><div class="flex-shrink-0 w-20 text-center"><div class="bg-lime-100 text-lime-800 font-black text-lg rounded-xl py-2">55–85</div></div><div class="flex-1"><h3 class="text-lg font-black text-gray-800 mb-1">🔌 מעשי – נסיעת מבחן (שקפים 11–12)</h3><ul class="space-y-2"><li><b>(8') חיווט</b> לפי שקף 12: חיישן (3 חוטים, 3V3!) · זמזם · חוט מגע · (Servo – 5V, בדיקה כפולה). חוקר/ת החושים בודק/ת · כרטיס טייס · USB.</li><li><b>(20') 5 תוכניות</b>, בכל אחת משנים מספר אחד: 💡 צבע · 💧 אוויר ← מים ← אדמה (3 מספרים) · 🎵 מנגינה · 👆 <code>TON</code> · 🦾 זווית.</li><li><b>משימת בלש:</b> בכל תוכנית – קלט? עיבוד? פלט? <b>באיזו יש חוג סגור קטן?</b> (4!)</li><li><b>(2')</b> צילום.</li></ul><p class="mt-2 text-xs bg-gray-50 rounded-xl p-2">אין זמן לחמש? <b>1 ← 2 ← 4</b> הן הליבה.</p></div></div><div class="p-6 flex gap-5"><div class="flex-shrink-0 w-20 text-center"><div class="bg-yellow-100 text-yellow-800 font-black text-lg rounded-xl py-2">85–90</div></div><div class="flex-1"><h3 class="text-lg font-black text-gray-800 mb-1">🏁 סגירה</h3><ul class="space-y-1"><li>🪪 <b>תעודה:</b> פתוח או סגור · צבע · מנגינה · 3 המספרים</li><li>🔮 <b>Teaser:</b> "הרובוט <b>יודע</b> שיבש. איך הוא <b>מחליט</b> מה לעשות?"</li></ul><p class="mt-2 bg-amber-50 border border-amber-200 rounded-xl p-2"><b>⭐ משפט סגירה (כוכב הצפון):</b> "היום הרובוט שלנו למד ש___, ובפרויקט שלנו זה יעזור ל___."</p></div></div></div>
   </div>
 
   <div class="bg-white rounded-3xl shadow-lg p-6 text-sm text-gray-600">
-    <h2 class="text-xl font-black text-gray-900 mb-3">🛫 כרטיס הטייס – גרסה 2 (+1)</h2>
-    <ol class="list-decimal list-inside space-y-1">
-      <li class="text-gray-400">הכבל מנותק כשמחברים או מנתקים חוטים.</li>
-      <li class="text-gray-400">חיישנים ל-3V3. רק המסך וה-Servo מקבלים 5V.</li>
-      <li class="text-gray-400">אין חוט שמחבר ישר 3V3 ל-GND.</li>
-      <li class="font-bold text-gray-800">חוקר/ת החושים בדק/ה כל חוט מול הכיתוב – לא לפי צבע החוט.</li>
-    </ol>
+    <h2 class="text-xl font-black text-gray-900 mb-3">🛫 כרטיס הטייס – גרסה 2 (+2)</h2>
+    <ol class="list-decimal list-inside space-y-1"><li class="text-gray-400">מחווטים רק כשהסוללה / ה-USB מנותקים.</li><li class="text-gray-400">אין קצר: אין חוט ישר מ-+ ל-− · לנורית תמיד נגד · הרגל הארוכה ל-+.</li><li class="font-bold text-gray-800">חיישנים ל-3V3. רק ה-Servo והמסך מקבלים 5V.</li><li class="font-bold text-gray-800">חוקר/ת החושים בדק/ה כל חוט מול הכיתוב – לא לפי צבע.</li></ol>
+    <p class="text-xs text-gray-400 mt-2">המוח קורא בקול · המדריך/ה חותם/ת · רק אז סוללה / USB.</p>
   </div>
 
   <div class="bg-white rounded-3xl shadow-lg overflow-hidden">
     <div class="bg-red-700 text-white p-6"><h2 class="text-2xl font-black">🚨 בעיות נפוצות</h2></div>
-    <div class="p-6"><table class="w-full text-sm"><tbody class="divide-y divide-gray-100 text-gray-600">
-      <tr><td class="p-2 font-bold w-1/3">המספר לא זז בין אוויר למים</td><td class="p-2">בעיית חיווט, לא אדמה. AOUT על GPIO 6? VCC על 3V3? זו בדיוק הסיבה שבודקים קודם מחוץ לאדמה.</td></tr>
-      <tr><td class="p-2 font-bold">המספר קופץ</td><td class="p-2">חוט AOUT רופף, או החיישן לא עמוק מספיק באדמה.</td></tr>
-      <tr><td class="p-2 font-bold"><code>is_touched()</code> תמיד True</td><td class="p-2">נגעו בחוט ברגע ההפעלה – ⏹ ו-F5 שוב בלי לגעת.</td></tr>
-      <tr><td class="p-2 font-bold">"למה רטוב = מספר נמוך?"</td><td class="p-2">"ככה החיישן בנוי. בשיעור הבא נלמד את הרובוט לתרגם את זה לאחוזים."</td></tr>
-      <tr><td class="p-2 font-bold">Thonny לא מתחבר</td><td class="p-2">כבל נתונים · Interpreter = MicroPython (ESP32) · ⏹ · שקע USB-C השני.</td></tr>
-      <tr><td class="p-2 font-bold">⚠️ חיישן במים</td><td class="p-2">רק עד הקו המסומן. החלק העליון (הרכיבים) נשאר יבש. המגש 30 ס"מ מהלוח.</td></tr>
-    </tbody></table></div>
+    <div class="p-6"><table class="w-full text-sm"><tbody class="divide-y divide-gray-100 text-gray-600"><tr><td class="p-2 font-bold w-1/3">המספר לא זז בין אוויר למים</td><td class="p-2">חיווט – AOUT לא ב-6, או VCC לא ב-3V3. לכן מודדים <b>קודם מחוץ לאדמה</b>.</td></tr><tr><td class="p-2 font-bold w-1/3"><code>is_touched()</code> תמיד True</td><td class="p-2">נגעו בחוט בהפעלה – להפעיל מחדש בלי לגעת.</td></tr><tr><td class="p-2 font-bold w-1/3">הזמזם חלש</td><td class="p-2">רגליים הפוכות.</td></tr><tr><td class="p-2 font-bold w-1/3">Servo מאפס את הלוח</td><td class="p-2">כבל USB איכותי, או ספק 5V נפרד עם GND משותף.</td></tr><tr><td class="p-2 font-bold w-1/3">"איפה חיישן האור?"</td><td class="p-2">עוד לא בערכה – יגיע. בינתיים: לחות.</td></tr><tr><td class="p-2 font-bold w-1/3"><code>ImportError</code></td><td class="p-2">הדרייבר לא צרוב – לעבור לערכת המדריך/ה ולדווח לצוות החומרה.</td></tr></tbody></table></div>
   </div>
 
   <div class="bg-white rounded-3xl shadow-lg overflow-hidden">
     <div class="bg-green-800 text-white p-6"><h2 class="text-2xl font-black">🇮🇱 Phytech – רקע למדריך/ה</h2></div>
-    <div class="p-6 text-sm text-gray-600 space-y-2">
-      <p><b>מי:</b> חברת אגרוטק ישראלית (קיבוץ יד מרדכי). הפלטפורמה שלה, PlantBeat, מנטרת את בריאות הצמחים בזמן אמת. שותפויות עם חברות השקיה גדולות, ביניהן Netafim.</p>
-      <p><b>הדנדרומטר:</b> חיישן שנצמד לגזע ומודד שינויים זעירים בקוטר. כשעץ צמא – הגזע מתכווץ. Phytech מגלה את זה לפני שהחקלאי רואה עלים צהובים.</p>
-      <p><b>החיבור לשיעור:</b> בדיוק כמו החיישן שלנו – חוש שהופך מצב של צמח למספר.</p>
-      <p><b>שאלות לכיתה:</b> "איך הם יודעים שעץ צמא לפני שרואים בעיניים?" · "מה ההבדל בין החיישן שלנו לשלהם?"</p>
-      <p class="text-xs text-gray-400">מספרים (כמות עצים, מים שנחסכו) – לאמת לפני שמציגים (<code>startup-connector</code>). בשיעור 8 נחזור ל-Phytech מזווית הרשת.</p>
-    </div>
+    <div class="p-6 text-sm text-gray-600 space-y-2"><p><b>מי:</b> חברת אגרוטק ישראלית (קיבוץ יד מרדכי). מנטרת את בריאות הצמחים בזמן אמת; שותפויות עם חברות השקיה גדולות, ביניהן Netafim.</p><p><b>הדנדרומטר:</b> נצמד לגזע ומודד שינויים זעירים בקוטר. עץ צמא – הגזע מתכווץ, עוד לפני עלים צהובים.</p><p><b>החיבור לשיעור:</b> בדיוק תורת הבקרה – מטרה, חיישן, השוואה, פעולה, ומשוב.</p><p class="text-xs text-gray-400">מספרים (כמות עצים, מים שנחסכו) – לאמת לפני שמציגים. Phytech חוזרת בשיעור 8.</p></div>
   </div>
 
   <div class="bg-white rounded-3xl shadow-lg overflow-hidden">
     <div class="bg-lime-600 text-white p-6"><h2 class="text-2xl font-black">🌿 גיימיפיקציה – 100 עלים</h2></div>
-    <div class="p-6 grid md:grid-cols-3 gap-4 text-sm text-gray-600">
-      <div class="bg-gray-50 rounded-xl p-4"><p class="font-bold text-gray-800 mb-1">💻 לומדה – 55</p><p>10 · 10 · 10 · 15 (סידור קוד) · 10</p></div>
-      <div class="bg-gray-50 rounded-xl p-4"><p class="font-bold text-gray-800 mb-1">🔌 מעשי – 35</p><p>חיווט + בדיקה 10 · 3 מדידות 15 · שינוי הקצב 10</p><p class="text-xs text-gray-400 mt-1">צ'קליסט בלומדה – מסמנים אחרי אישורך</p></div>
-      <div class="bg-gray-50 rounded-xl p-4"><p class="font-bold text-gray-800 mb-1">🏁 סגירה – 10</p><p>תעודה + ניחוש ה-Teaser</p></div>
-    </div>
+    <div class="p-6 grid md:grid-cols-3 gap-4 text-sm text-gray-600"><div class="bg-gray-50 rounded-xl p-4"><p class="font-bold text-gray-800 mb-1">💻 לומדה – 75</p><p>רובוט 10 · פתוח/סגור 10 · 4 מרכיבים 10 · בואו נהיה הבקר 15 · חיישן 10 · בלש 10 · Phytech 10</p></div><div class="bg-gray-50 rounded-xl p-4"><p class="font-bold text-gray-800 mb-1">🔌 מעשי – 15</p><p>5 תוכניות × 3</p></div><div class="bg-gray-50 rounded-xl p-4"><p class="font-bold text-gray-800 mb-1">🏁 תעודה – 10</p><p>פתוח/סגור · צבע · מנגינה · 3 מספרים</p></div></div>
   </div>
 
   <div class="bg-white rounded-3xl shadow-lg overflow-hidden">
     <div class="bg-orange-600 text-white p-6"><h2 class="text-2xl font-black">♿ התאמות</h2></div>
     <div class="p-6 space-y-6 text-sm text-gray-600">
       <div class="grid md:grid-cols-3 gap-6">
-        <div><h3 class="font-bold text-red-700 mb-2">🐢 תקועים</h3><ul class="space-y-1"><li>• רק חיישן הלחות, בלי חוט מגע</li><li>• רק 2 מדידות: אוויר ומים</li></ul></div>
-        <div><h3 class="font-bold text-blue-700 mb-2">🚀 מתקדמים</h3><ul class="space-y-1"><li>• "מה עוד אפשר לחבר לחוט המגע?" (כף, כוס מים) ⚠️ לבדוק</li><li>• לחשב בראש: איזה אחוז מ-65535 הוא המספר של האדמה?</li></ul></div>
-        <div><h3 class="font-bold text-orange-700 mb-2">🌍 ריבוי שפות</h3><ul class="space-y-1"><li>• חיישן = مستشعر · רטוב / יבש = رطب / جاف</li><li>• ציר המספרים והרובוט העיוור עובדים בלי שפה</li></ul></div>
+        <div><h3 class="font-bold text-red-700 mb-2">🐢 תקועים</h3><ul class="space-y-1"><li>• רק תוכניות 1, 2, 4</li><li>• בלי רצוי/מצוי – רק "יבש מהמטרה?"</li></ul></div>
+        <div><h3 class="font-bold text-blue-700 mb-2">🚀 מתקדמים</h3><ul class="space-y-1"><li>• תוכנית 4: צליל אחר לכל נגיעה שנייה</li><li>• לחשב: "כמה מספרים החיישן נותן בדקה?"</li></ul></div>
+        <div><h3 class="font-bold text-orange-700 mb-2">🌍 ריבוי שפות</h3><ul class="space-y-1"><li>• חוג פתוח = حلقة مفتوحة · חוג סגור = حلقة مغلقة</li><li>• "בואו נהיה הבקר" עובד בלי שפה</li></ul></div>
       </div>
-      <div class="bg-gray-50 rounded-2xl p-4"><h3 class="font-bold text-gray-800 mb-2">🎚️ אם אין זמן</h3>
-        <p><b>ליבה – לא מוותרים:</b> ציר המספרים · חיווט אמיתי · כרטיס טייס · 3 מדידות · משפט סגירה. <b>מתקצר ראשון:</b> הלומדה (שלבים 2, 3 בלבד), אחר כך הרובוט העיוור.</p></div>
+      <div class="bg-gray-50 rounded-2xl p-4"><h3 class="font-bold text-gray-800 mb-2">🎚️ אם אין זמן</h3><p><b>ליבה – לא מוותרים:</b> פתוח/סגור · בואו נהיה הבקר · חיווט החיישן · תוכניות 2 ו-4 · כרטיס טייס. <b>מתקצר ראשון:</b> שקפים 7–8, תוכניות 3 ו-5.</p></div>
     </div>
   </div>
 
   <div class="bg-white rounded-3xl shadow-lg p-6">
     <h2 class="text-2xl font-black text-gray-900 mb-4">📝 הערות לשיעור</h2>
-    <textarea rows="5" placeholder="אילו מספרים יצאו? איפה נתקעו בחיווט?" class="w-full border-2 border-gray-200 rounded-2xl p-4 text-lg resize-none focus:border-slate-400 focus:outline-none" onchange="saveNotes(this.value)" id="notes-area"></textarea>
+    <textarea rows="5" placeholder="אילו 3 מספרים קיבלו הצוותים? מי גילה שתוכנית 4 היא חוג סגור?" class="w-full border-2 border-gray-200 rounded-2xl p-4 text-lg resize-none focus:border-slate-400 focus:outline-none" onchange="saveNotes(this.value)" id="notes-area"></textarea>
     <p class="text-xs text-gray-400 mt-1">נשמר אוטומטית</p>
   </div>
 
