@@ -630,6 +630,7 @@ def L_formula(prs, T, d, deck):
     title_bar(s, T, d['title'])
     terms, result = d['terms'], d['result']
     sign = d.get('sign', 'arrow')
+    plus = d.get('op', '+')  # the sign between terms: '+' (default) or '×' (חוק אוהם)
     n = len(terms) + len(result)
     opw, sgw = 46, 120
     cw = (W - 96 - (n - 2) * opw - sgw) / n
@@ -657,7 +658,7 @@ def L_formula(prs, T, d, deck):
         cur += term(t, x)
         x -= cw
         if i < len(terms) - 1:
-            cur.append(op('+', x, opw))
+            cur.append(op(plus, x, opw))
             x -= opw
     groups.append(cur)
     cur = []
@@ -673,7 +674,7 @@ def L_formula(prs, T, d, deck):
         cur += term(t, x)
         x -= cw
         if i < len(result) - 1:
-            cur.append(op('+', x, opw))
+            cur.append(op(plus, x, opw))
             x -= opw
     groups.append(cur)
     if d.get('foot'):
@@ -729,6 +730,8 @@ def L_chart(prs, T, d, deck):
     plot = ch.plots[0]
     for k, ser in enumerate(plot.series):
         col = [T['accent'], T['accent2'], 'C0504D'][k % 3]
+        if kind == XL_CHART_TYPE.LINE_MARKERS and d.get('colors'):  # one colour per line
+            col = d['colors'][k % len(d['colors'])]
         if kind == XL_CHART_TYPE.LINE_MARKERS:
             ser.format.line.color.rgb = rgb(col)
             ser.format.line.width = Pt(3.5)
