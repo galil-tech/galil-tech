@@ -604,8 +604,8 @@ def L_wiring(prs, T, d, deck):
         g = []
         h = rh * len(pt['wires'])
         g.append(rect(s, px, y, pw, h, WHITE, line='C9D3DF', radius=0.08, name='part'))
-        g.append(text(s, px + 6, y + 2, pw - 70, h - 4, [pt['name']] + ([(pt['sub'], {'size': T['small'] - 6, 'bold': False})] if pt.get('sub') else []),
-                      T['small'] - 2, T['accent'], bold=True, anchor='m'))
+        g.append(text(s, px + 8, y + 2, pw - 88, h - 4, [pt['name']] + ([(pt['sub'], {'size': T['small'] - 6, 'bold': False})] if pt.get('sub') else []),
+                      T['small'] - 2, T['accent'], bold=True, anchor='m', align='c'))
         for i, (bp, pp, kind, label) in enumerate(pt['wires']):
             wy = y + rh * i + rh / 2
             col = WIRE_COLORS.get(kind, kind)
