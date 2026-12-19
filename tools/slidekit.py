@@ -189,6 +189,12 @@ def arrow_left(slide, x, y, w, h, color):
 def image(slide, key, x, y, w, h, credit=True, credit_side='l', contain=False):
     """Picture cropped to fill the box, with a small license credit on it.
     contain=True (illustrations): the whole picture, scaled to fit and centred, nothing cropped."""
+    # 'sk-l03-cycle|leaf-sun': the first picture that exists. The illustration (from Grok, by the prompts file)
+    # wins once it is saved in assets/img; until then the photo after the bar stands in.
+    for k in key.split('|'):
+        if os.path.exists(os.path.join(IMG_DIR, k + '.jpg')):
+            key = k
+            break
     path = os.path.join(IMG_DIR, key + '.jpg')
     iw, ih = Image.open(path).size
     box_r, img_r = w / h, iw / ih
@@ -603,10 +609,10 @@ def L_wiring(prs, T, d, deck):
         for i, (bp, pp, kind, label) in enumerate(pt['wires']):
             wy = y + rh * i + rh / 2
             col = WIRE_COLORS.get(kind, kind)
-            g.append(text(s, px + pw - 66, wy - 13, 62, 26, pp, T['small'] - 6, T['ink'], bold=True, align='l', anchor='m', nik=False))
+            g.append(text(s, px + pw - 66, wy - 13, 62, 26, pp, T['small'] - 6, T['ink'], bold=True, align='l', anchor='m', nik=False, name='pin'))
             g.append(_wire(s, px + pw, wy, bx, wy, col))
             g.append(text(s, px + pw + 10, wy - 26, bx - px - pw - 20, 24, label, T['small'] - 6, col, bold=True, align='c', anchor='b'))
-            g.append(text(s, bx + 6, wy - 13, 80, 26, bp, T['small'] - 6, WHITE, bold=True, align='l', anchor='m', nik=False))
+            g.append(text(s, bx + 6, wy - 13, 80, 26, bp, T['small'] - 6, WHITE, bold=True, align='l', anchor='m', nik=False, name='pin'))
         groups.append(g)
         y += h + 18
     # pin labels sit on the dark board: repaint them white
@@ -644,10 +650,10 @@ def L_pseudo(prs, T, d, deck):
         rw, rx = W - 160, 80
     h = rh * n + 24
     rect(s, rx, top, rw, h, 'FFF8E7', line='E8D9B0', radius=0.04, name='pseudo')
-    text(s, rx, top - 24, rw, 22, 'בעברית', T['small'] - 6, T['accent2'], bold=True, align='r')
+    text(s, rx, top - 24, rw, 22, 'בעברית', T['small'] - 6, T['accent2'], bold=True, align='r', name='icon')
     if code:
         rect(s, cx, top, cw, h, '1E2A38', radius=0.04, name='code')
-        text(s, cx, top - 24, cw, 22, 'MicroPython · ESP32-S3', T['small'] - 6, T['accent2'], bold=True, align='l', nik=False)
+        text(s, cx, top - 24, cw, 22, 'MicroPython · ESP32-S3', T['small'] - 6, T['accent2'], bold=True, align='l', nik=False, name='icon')
     for i in range(n):
         y = top + 12 + i * rh
         if i < len(ps):
@@ -656,7 +662,7 @@ def L_pseudo(prs, T, d, deck):
             text(s, rx + 12, y, rw - 24 - ind * 30, rh, ln.strip(), size, T['ink'], bold=False, align='r', anchor='m')
         if code and i < len(code):
             text(s, cx + 12, y, cw - 24, rh, code[i], size - 4, 'F3F0E7', align='l', anchor='m', nik=False,
-                 face=CODE_FONT, rtl=False)
+                 face=CODE_FONT, rtl=False, name='code')
     if d.get('foot'):
         foot_line(s, T, d['foot'])
     return s
@@ -1046,7 +1052,141 @@ def L_fact(prs, T, d, deck):
     return s
 
 
+# ---------------------------------------------------------------- sketch style (בן, 19.12)
+# Paper versions of the layouts that looked "AI": no coloured half-pages, no filled bubbles, no number circles.
+def _hline(s, x1, x2, y, color='C9C1AC', width=1):
+    ln = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Pt(x1), Pt(y), Pt(x2), Pt(y))
+    ln.line.color.rgb = rgb(color)
+    ln.line.width = Pt(width)
+    return ln
+
+
+def S_fact(prs, T, d, deck):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    background(s, T['bg'])
+    text(s, 48, 36, W - 96, 30, d.get('kicker', 'הידעת?'), T['small'], T['accent2'], bold=True)
+    x0 = 48
+    if d.get('img'):
+        image(s, d['img'], 48, 90, 380, 380, contain=True)
+        x0 = 48 + 380 + 30
+    tw = W - 48 - x0
+    text(s, x0, 76, tw, 200, d['q'], min(d.get('size', 38), 34), T['dark'], bold=True, anchor='m', spacing=1.05)
+    if d.get('answer'):
+        r = rect(s, x0, 300, tw, 130, T['soft'], line=T['accent2'], radius=0.06)
+        a = text(s, x0 + 16, 304, tw - 32, 122, d['answer'], min(d.get('asize', 34), 30), T['ink'], bold=True, align='c', anchor='m')
+        appear_on_click(s, [[r, a]])
+    if d.get('foot'):
+        text(s, x0, 450, tw, 44, d['foot'], T['small'] - 2, T['ink'], anchor='m')
+    return s
+
+
+def S_versus(prs, T, d, deck):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    background(s, T['bg'])
+    title_bar(s, T, d['title'])
+    cols = [d['right'], d['left']]
+    cw = (W - 96 - 40) / 2
+    bottom = 440 if d.get('foot') else 490
+    groups = []
+    for i, c in enumerate(cols):
+        x = W - 48 - cw if i == 0 else 48
+        col = c.get('color', T['accent'])
+        g = [text(s, x, 118, cw, 44, c['head'], T['body'], col, bold=True, align='r', anchor='m'),
+             _hline(s, x, x + cw, 166, col, 2)]
+        y = 180
+        if c.get('img'):
+            g.append(image(s, c['img'], x, 180, cw, 150, contain=True))
+            y = 344
+        g.append(text(s, x, y, cw, bottom - y, c['lines'], T['body'] - 4, T['ink'], align='r', anchor='t', gap=10))
+        groups.append(g)
+    ln = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Pt(W / 2), Pt(124), Pt(W / 2), Pt(bottom - 10))
+    ln.line.color.rgb = rgb('C9C1AC'); ln.line.width = Pt(1)
+    if d.get('foot'):
+        foot_line(s, T, d['foot'])
+    if d.get('appear'):
+        appear_on_click(s, groups[1:])
+    return s
+
+
+def S_steps(prs, T, d, deck):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    background(s, T['bg'])
+    title_bar(s, T, d['title'])
+    has_img = bool(d.get('img'))
+    tw = (W - 96 - 330) if has_img else (W - 96)
+    if has_img:
+        image(s, d['img'], 48, 118, 300, 350, contain=True)
+    items = d['items']
+    rowh = min(80, 350 / len(items))
+    groups = []
+    for i, it in enumerate(items):
+        y = 122 + i * rowh
+        n = text(s, W - 48 - 44, y, 44, rowh - 8, f'{i + 1}.', T['body'], T['accent2'], bold=True, align='r', anchor='m', nik=False, name='icon')
+        t = text(s, W - 48 - tw, y, tw - 52, rowh - 8, it, T['body'] - 2, T['ink'], anchor='m')
+        l = _hline(s, W - 48 - tw, W - 48, y + rowh - 4)
+        groups.append([n, t, l])
+    if d.get('foot'):
+        groups.append([foot_line(s, T, d['foot'])])
+    if d.get('appear'):
+        appear_on_click(s, groups)
+    return s
+
+
+def S_photo(prs, T, d, deck):
+    """Photo inside the frame with a margin (like a picture glued in a notebook), text on the right."""
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    background(s, T['bg'])
+    image(s, d['img'], 40, 40, 380, H - 80)
+    x0 = 450
+    title_bar(s, T, d['title'], y=50, x=x0, w=W - x0 - 40)
+    shapes = []
+    y = 140
+    for ln in d.get('lines', []):
+        shapes.append(text(s, x0, y, W - x0 - 40, 70, ln, T['body'] - 2, T['ink'], anchor='t'))
+        y += d.get('step', 68)
+    if d.get('big'):
+        r = rect(s, x0, 390, W - x0 - 40, 96, T['soft'], line=T['accent'], radius=0.06)
+        tb = text(s, x0 + 12, 392, W - x0 - 64, 92, d['big'], T['body'] - 2, T['dark'], bold=True, align='c', anchor='m')
+        shapes.append([r, tb])
+    if d.get('appear'):
+        appear_on_click(s, [x if isinstance(x, list) else [x] for x in shapes[1:]] if d['appear'] == 'each' else [shapes[-1] if isinstance(shapes[-1], list) else [shapes[-1]]])
+    return s
+
+
 LAYOUTS = {k[2:]: v for k, v in globals().items() if k.startswith('L_')}
+SKETCH = {k[2:]: v for k, v in globals().items() if k.startswith('S_')}
+
+
+def to_illus(d):
+    """בן, 19.12: a "lumda slide" (flow, cards, formula, cycle, stairs, bignum, steps without a picture) becomes
+    an illustration slide with the same words. In the spec: illus='sk-l03-needs|leaf-sun' (the Grok illustration,
+    then a stand-in picture). The words stay as short heads with one line each."""
+    lay = d['layout']
+    rows = []
+    if lay in ('flow', 'cycle', 'cards'):
+        for st in d.get('steps', d.get('items', [])):
+            rows.append((st.get('head', ''), st.get('text', '')) if st.get('text') else st.get('head', ''))
+    elif lay == 'formula':
+        heads = [t['head'] for t in d['terms']]
+        res = [t['head'] for t in d['result']]
+        op = ' ' + d.get('op', '+') + ' '
+        rows = [(t['head'], t.get('text', '')) if t.get('text') else t['head'] for t in d['terms'] + d['result']]
+        d.setdefault('big', op.join(heads) + (' = ' if d.get('sign') == '=' else ' ← ') + ' + '.join(res))
+    elif lay == 'stairs':
+        rows = [(a, b) for a, b in d['items']]
+    elif lay == 'bignum':
+        rows = [(a, f'{b} {c}'.strip()) for a, b, c in d['items']]
+    elif lay == 'steps':
+        rows = [f'{i + 1}. {t}' for i, t in enumerate(d['items'])]
+    n = len(rows)
+    e = dict(layout='illus', title=d['title'], img=d['illus'], lines=rows, appear=d.get('appear', True),
+             notes=d.get('notes'), wide=d.get('wide', 0.5), step=d.get('step', 92 if n <= 3 else (80 if n == 4 else 64)))
+    for k in ('big', 'foot'):
+        if d.get(k):
+            e[k] = d[k]
+    if d.get('big') and d.get('foot'):
+        e.pop('foot')  # one highlighted sentence is enough on a picture slide
+    return e
 
 
 # ---------------------------------------------------------------- build
@@ -1056,14 +1196,17 @@ def build(spec_path, out=None):
     spec.loader.exec_module(mod)
     deck = mod.DECK
     T = dict(THEMES[deck['track']])
-    if deck.get('style') == 'sketch':
+    if deck.get('style', 'sketch') == 'sketch':  # בן, 19.12: הסגנון של כל המצגות
         # בן, 19.12: "המצגת הטובה עם ציורים וחיה" – נייר בהיר, מסגרת דקה, איורי עיפרון. בלי עיגולים ובועות.
         T.update(bg='F4F1E8', soft='E9E4D6', frame='2B3F5C', accent='2B5A8C', accent2='B5523B', sketch=True)
     NIKUD_WORDS.clear()  # בן, 19.12: בלי ניקוד בכלל. nikud_words בקבצים הישנים לא נקרא יותר.
     prs = Presentation()
     prs.slide_width, prs.slide_height = Pt(W), Pt(H)
     for i, d in enumerate(deck['slides'], 1):
-        s = LAYOUTS[d['layout']](prs, T, d, deck)
+        if d.get('illus'):
+            d = to_illus(dict(d))
+        fn = SKETCH.get(d['layout']) if T.get('sketch') else None
+        s = (fn or LAYOUTS[d['layout']])(prs, T, d, deck)
         # the layout name travels inside the file, so check_deck can count "lumda slides" (rule R10)
         s._element.cSld.set('name', d['layout'] + ('+img' if d.get('img') else ''))
         if T.get('frame'):

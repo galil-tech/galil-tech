@@ -98,7 +98,7 @@ def check(path):
             if sh.name == 'credit':
                 credits += 1 if sh.text_frame.text.strip() else 0
                 continue
-            if sh.name in ('pageno', 'icon'):
+            if sh.name in ('pageno', 'icon', 'pin'):  # pin labels on a schematic are printed names, not words
                 continue
             if sh.name == 'code':
                 lines = [l for l in sh.text_frame.text.split('\n')]

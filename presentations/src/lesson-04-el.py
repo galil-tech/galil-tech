@@ -12,7 +12,7 @@ DECK = dict(
         dict(layout='cover', img='orchard', title='מה החקלאי צריך?',
              sub='בשיעור 3: מה הצמח צריך. היום: מה החקלאי צריך?',
              notes='פתיחה (0–15). חיבור לשיעור 3 (מה הצמח צריך): "אתם אחראים על שתיל אחד. תארו לעצמכם מישהו שאחראי על שדה עם מאות שתילים – על מה הוא צריך לחשוב?" שומעים 2–3 תשובות. מדרגת הכניסה למושג "עסק": קרקייה – קונים חומרים, מוכרים ביותר.'),
-        dict(layout='cards', title='מה עולה לגדל שדה?', appear=True,
+        dict(illus='sk-l04-costs|ig-costs', layout='cards', title='מה עולה לגדל שדה?', appear=True,
              items=[dict(icon='🌰', head='זרעים', text='10 ₪'), dict(icon='💧', head='מים', text='5 ₪'),
                     dict(icon='🧪', head='דשן', text='5 ₪'), dict(icon='⏰', head='זמן', text='הרבה!')],
              foot='קונים, מגדלים, מוכרים. לזה קוראים עסק.',

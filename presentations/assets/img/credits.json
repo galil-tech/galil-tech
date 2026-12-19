@@ -385,5 +385,93 @@
   "license": "גליל-טק",
   "source": "שיעור 5 חטיבה",
   "field": true
+ },
+ "f6-system": {
+  "title": "lesson-06-el field deck, slide s01",
+  "page": "",
+  "artist": "מצגת השטח",
+  "license": "גליל-טק",
+  "source": "שיעור 06-el",
+  "field": true
+ },
+ "f6-plant": {
+  "title": "lesson-06-el field deck, slide s02",
+  "page": "",
+  "artist": "מצגת השטח",
+  "license": "גליל-טק",
+  "source": "שיעור 06-el",
+  "field": true
+ },
+ "f7-sense": {
+  "title": "lesson-07-el field deck, slide s02",
+  "page": "",
+  "artist": "מצגת השטח",
+  "license": "גליל-טק",
+  "source": "שיעור 07-el",
+  "field": true
+ },
+ "f7-switch": {
+  "title": "lesson-07-el field deck, slide s03",
+  "page": "",
+  "artist": "מצגת השטח",
+  "license": "גליל-טק",
+  "source": "שיעור 07-el",
+  "field": true
+ },
+ "f7-dial": {
+  "title": "lesson-07-el field deck, slide s03",
+  "page": "",
+  "artist": "מצגת השטח",
+  "license": "גליל-טק",
+  "source": "שיעור 07-el",
+  "field": true
+ },
+ "f7-fork": {
+  "title": "lesson-07-el field deck, slide s04",
+  "page": "",
+  "artist": "מצגת השטח",
+  "license": "גליל-טק",
+  "source": "שיעור 07-el",
+  "field": true
+ },
+ "f7-loop": {
+  "title": "lesson-07-el field deck, slide s05",
+  "page": "",
+  "artist": "מצגת השטח",
+  "license": "גליל-טק",
+  "source": "שיעור 07-el",
+  "field": true
+ },
+ "f7-game": {
+  "title": "lesson-07-el field deck, slide s06",
+  "page": "",
+  "artist": "מצגת השטח",
+  "license": "גליל-טק",
+  "source": "שיעור 07-el",
+  "field": true
+ },
+ "f7-fan": {
+  "title": "lesson-07-el field deck, slide s09",
+  "page": "",
+  "artist": "מצגת השטח",
+  "license": "גליל-טק",
+  "source": "שיעור 07-el",
+  "field": true
+ },
+ "f7-wires": {
+  "title": "lesson-07-el field deck, slide s10",
+  "page": "",
+  "artist": "מצגת השטח",
+  "license": "גליל-טק",
+  "source": "שיעור 07-el",
+  "field": true
+ },
+ "f7-pwm": {
+  "title": "lesson-07-mid field deck, slide s04",
+  "page": "",
+  "artist": "מצגת השטח",
+  "license": "גליל-טק",
+  "source": "שיעור 07-mid",
+  "field": true
  }
 }
