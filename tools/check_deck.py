@@ -16,6 +16,8 @@ Rules (counted, not estimated):
   R8  punctuation: no ASCII hyphen glued to a Hebrew letter (use maqaf ־ or an en dash –),
       no number range with a dash (PowerPoint shows 5.5–6.5 as 6.5–5.5 in RTL; write "5.5 עד 6.5"),
       no space before . , ? ! :, no double spaces, no "--"
+  R10 at most one "lumda slide" (Ben 19.12): circles / cards / stairs / big numbers / steps without a picture
+      on a flat background. Say it with a live picture instead (photo, canvas, comic).
   R9  charts the math way round: y axis on the left, x grows left to right, both axes titled
 """
 import json, os, re, sys
@@ -29,6 +31,10 @@ HEB = re.compile(r'[\u05D0-\u05EA]')
 MARK = re.compile(r'[ְ-ׇּׁׂ]')
 WORD = re.compile(r'[\w֐-׿]')
 MAX_SLIDES, MAX_WORDS, MAX_CODE = 10, 30, 10
+
+
+LUMDA = {'flow', 'cards', 'formula', 'stairs', 'bignum', 'cycle', 'steps'}
+MAX_LUMDA = 1
 
 
 def words(s):
@@ -72,6 +78,10 @@ def check(path):
            for w in kw.split(':', 1)[1].split(',')} - {''} if kw.startswith('nikud:') else set()
     # pointed text is written in ktiv chaser (חיישן -> חִישָׁן), so accept that spelling too
     nik |= {w.replace('יי', 'י').replace('וו', 'ו') for w in nik}
+    lumda = [i for i, s in enumerate(prs.slides, 1)
+             if s._element.cSld.get('name', '').split('+')[0] in LUMDA and not s._element.cSld.get('name', '').endswith('+img')]
+    if len(lumda) > MAX_LUMDA:
+        probs.append(f'R10 {len(lumda)} lumda-style slides {lumda} (max {MAX_LUMDA}) – use a photo or an illustration')
     if len(prs.slides) > MAX_SLIDES:
         probs.append(f'R1 {len(prs.slides)} slides (max {MAX_SLIDES})')
     for i, s in enumerate(prs.slides, 1):

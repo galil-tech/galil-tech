@@ -267,5 +267,11 @@
   "license": "Grok (xAI)",
   "source": "prompted for this deck",
   "ai": true
+ },
+ "supermarket-produce": {
+  "title": "File:Produce section - vegetables (25785723674).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Produce_section_-_vegetables_(25785723674).jpg",
+  "artist": "J. Triepke",
+  "license": "CC BY 2.0"
  }
 }

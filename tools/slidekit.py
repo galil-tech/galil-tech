@@ -1117,6 +1117,8 @@ def build(spec_path, out=None):
     prs.slide_width, prs.slide_height = Pt(W), Pt(H)
     for i, d in enumerate(deck['slides'], 1):
         s = LAYOUTS[d['layout']](prs, T, d, deck)
+        # the layout name travels inside the file, so check_deck can count "lumda slides" (rule R10)
+        s._element.cSld.set('name', d['layout'] + ('+img' if d.get('img') else ''))
         if d['layout'] != 'cover':
             page_no(s, T, i)
         fade_transition(s)
