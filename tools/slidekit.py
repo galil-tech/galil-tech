@@ -550,6 +550,236 @@ def L_code(prs, T, d, deck):
     return s
 
 
+def _wire(slide, x1, y1, x2, y2, color, width=4):
+    c = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Pt(x1), Pt(y1), Pt(x2), Pt(y2))
+    c.line.color.rgb = rgb(color)
+    c.line.width = Pt(width)
+    c.name = 'wire'
+    return c
+
+
+WIRE_COLORS = {'power': 'C0392B', 'power5': 'E67E22', 'gnd': '2B2B2B', 'signal': '2E6DB4', 'data': '7D3C98'}
+
+
+def L_wiring(prs, T, d, deck):
+    """A wiring schematic (סכמת חיבורים, בן 19.12): the controller on the right (Hebrew reads from the right),
+    the parts on the left, one row per wire. Each wire is coloured by its job and labelled with that job,
+    so the slide teaches the principle (power, ground, signal) and not a specific kit.
+    d['board']: the controller's label · d['parts']: [{name, sub, wires: [(board_pin, part_pin, kind, label)]}]
+    kind: power / power5 / gnd / signal / data."""
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    background(s, T['bg'])
+    title_bar(s, T, d['title'])
+    rows = sum(len(pt['wires']) for pt in d['parts'])
+    gaps = len(d['parts']) - 1
+    top, bottom = 120, (448 if d.get('foot') else 505)
+    rh = min(46, (bottom - top - gaps * 18) / max(rows, 1))
+    bx, bw = W - 48 - 190, 190          # controller block
+    px, pw = 48, 210                    # part blocks
+    y = top + (bottom - top - rows * rh - gaps * 18) / 2
+    btop = y
+    bh = rows * rh + gaps * 18
+    rect(s, bx, btop, bw, bh, '1E2A38', radius=0.06, name='board')  # drawn first, so the pin labels sit on it
+    text(s, bx + 80, btop, bw - 86, bh, [d.get('board', 'בקר'), (d.get('board_sub', ''), {'size': T['small'] - 6, 'bold': False})],
+         T['small'], WHITE, bold=True, anchor='m', align='c')
+    groups = []
+    for pt in d['parts']:
+        g = []
+        h = rh * len(pt['wires'])
+        g.append(rect(s, px, y, pw, h, WHITE, line='C9D3DF', radius=0.08, name='part'))
+        g.append(text(s, px + 6, y + 2, pw - 70, h - 4, [pt['name']] + ([(pt['sub'], {'size': T['small'] - 6, 'bold': False})] if pt.get('sub') else []),
+                      T['small'] - 2, T['accent'], bold=True, anchor='m'))
+        for i, (bp, pp, kind, label) in enumerate(pt['wires']):
+            wy = y + rh * i + rh / 2
+            col = WIRE_COLORS.get(kind, kind)
+            g.append(text(s, px + pw - 66, wy - 13, 62, 26, pp, T['small'] - 6, T['ink'], bold=True, align='l', anchor='m', nik=False))
+            g.append(_wire(s, px + pw, wy, bx, wy, col))
+            g.append(text(s, px + pw + 10, wy - 26, bx - px - pw - 20, 24, label, T['small'] - 6, col, bold=True, align='c', anchor='b'))
+            g.append(text(s, bx + 6, wy - 13, 80, 26, bp, T['small'] - 6, WHITE, bold=True, align='l', anchor='m', nik=False))
+        groups.append(g)
+        y += h + 18
+    if d.get('foot'):
+        groups.append([foot_line(s, T, d['foot'])])
+    if d.get('appear'):
+        appear_on_click(s, groups[1:] if d['appear'] == 'after_first' else groups)
+    return s
+
+
+def L_versus(prs, T, d, deck):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    background(s, T['bg'])
+    title_bar(s, T, d['title'])
+    cols = [d['right'], d['left']]  # RTL: "right" is read first
+    cw = (W - 96 - 30) / 2
+    groups = []
+    for i, c in enumerate(cols):
+        x = W - 48 - cw if i == 0 else 48
+        bh = 330 if d.get('foot') else 370
+        g = [rect(s, x, 115, cw, bh, WHITE, line=c.get('color', T['accent']), radius=0.06)]
+        rect(s, x, 115, cw, 64, c.get('color', T['accent']), radius=0.2)
+        y = 115
+        if c.get('img'):
+            g.append(image(s, c['img'], x + 10, 190, cw - 20, 140))
+        g.append(text(s, x + 14, y + 6, cw - 28, 52, c['head'], T['body'] + 2, WHITE, bold=True, align='c', anchor='m'))
+        g.append(text(s, x + 14, y + 74, cw - 28, bh - 84, c['lines'], T['body'] - 2, T['ink'], align='c', anchor='m', gap=14))
+        groups.append(g)
+    if d.get('vs', True):
+        vt = d.get('vs_text', 'מול')
+        dd = max(56, 14 + len(vt) * 11)
+        circle(s, W / 2 - dd / 2, 300 - dd / 2, dd, T['accent2'])
+        text(s, W / 2 - dd / 2, 300 - dd / 2, dd, dd, vt, 18, WHITE, bold=True, align='c', anchor='m', nik=False, name='icon')
+    if d.get('foot'):
+        foot_line(s, T, d['foot'])
+    if d.get('appear'):
+        appear_on_click(s, groups[1:])
+    return s
+
+
+def L_steps(prs, T, d, deck):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    background(s, T['bg'])
+    has_img = bool(d.get('img'))
+    xr = W - 48
+    tw = (W - 96 - 330) if has_img else (W - 96)
+    if has_img:
+        image(s, d['img'], 48, 120, 300, 350)
+    title_bar(s, T, d['title'])
+    items = d['items']
+    rowh = min(78, 350 / len(items))
+    groups = []
+    for i, it in enumerate(items):
+        y = 125 + i * rowh
+        c = circle(s, xr - 50, y + (rowh - 50) / 2, 50, T['accent'])
+        n = text(s, xr - 50, y + (rowh - 50) / 2, 50, 50, str(i + 1), 22, WHITE, bold=True, align='c', anchor='m', nik=False, name='icon')
+        t = text(s, xr - tw, y, tw - 66, rowh, it, T['body'] - 2, T['ink'], anchor='m')
+        groups.append([c, n, t])
+    if d.get('foot'):
+        groups.append([foot_line(s, T, d['foot'])])
+    if d.get('appear'):
+        appear_on_click(s, groups)
+    return s
+
+
+def L_code(prs, T, d, deck):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    background(s, T['bg'])
+    title_bar(s, T, d['title'])
+    cx, cw = 48, 520
+    lines = d['code'].strip('\n').split('\n')
+    ch = min(370, 28 * len(lines) + 34)
+    rect(s, cx, 125, cw, ch, '1E2A38', radius=0.04, name='code')
+    text(s, cx + 16, 140, cw - 32, ch - 26, [(l, {'gap': 0}) for l in lines], 20, 'F3F0E7', align='l', nik=False,
+         name='code', face=CODE_FONT, rtl=False, spacing=1.1)
+    y = 130
+    for ln in d.get('lines', []):
+        text(s, cx + cw + 24, y, W - cx - cw - 24 - 48, 90, ln, T['small'] + 2, T['ink'], anchor='t')
+        y += d.get('step', 92)
+    if d.get('foot'):
+        foot_line(s, T, d['foot'])
+    return s
+
+
+def _wire(slide, x1, y1, x2, y2, color, width=4):
+    c = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Pt(x1), Pt(y1), Pt(x2), Pt(y2))
+    c.line.color.rgb = rgb(color)
+    c.line.width = Pt(width)
+    c.name = 'wire'
+    return c
+
+
+WIRE_COLORS = {'power': 'C0392B', 'power5': 'E67E22', 'gnd': '2B2B2B', 'signal': '2E6DB4', 'data': '7D3C98'}
+
+
+def L_wiring(prs, T, d, deck):
+    """A wiring schematic (סכמת חיבורים, בן 19.12): the controller on the right (Hebrew reads from the right),
+    the parts on the left, one row per wire. Each wire is coloured by its job and labelled with that job,
+    so the slide teaches the principle (power, ground, signal) and not a specific kit.
+    d['board']: the controller's label · d['parts']: [{name, sub, wires: [(board_pin, part_pin, kind, label)]}]
+    kind: power / power5 / gnd / signal / data."""
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    background(s, T['bg'])
+    title_bar(s, T, d['title'])
+    rows = sum(len(pt['wires']) for pt in d['parts'])
+    gaps = len(d['parts']) - 1
+    top, bottom = 120, (448 if d.get('foot') else 505)
+    rh = min(46, (bottom - top - gaps * 18) / max(rows, 1))
+    bx, bw = W - 48 - 190, 190          # controller block
+    px, pw = 48, 210                    # part blocks
+    y = top + (bottom - top - rows * rh - gaps * 18) / 2
+    btop = y
+    bh = rows * rh + gaps * 18
+    rect(s, bx, btop, bw, bh, '1E2A38', radius=0.06, name='board')  # drawn first, so the pin labels sit on it
+    text(s, bx + 80, btop, bw - 86, bh, [d.get('board', 'בקר'), (d.get('board_sub', ''), {'size': T['small'] - 6, 'bold': False})],
+         T['small'], WHITE, bold=True, anchor='m', align='c')
+    groups = []
+    for pt in d['parts']:
+        g = []
+        h = rh * len(pt['wires'])
+        g.append(rect(s, px, y, pw, h, WHITE, line='C9D3DF', radius=0.08, name='part'))
+        g.append(text(s, px + 6, y + 2, pw - 70, h - 4, [pt['name']] + ([(pt['sub'], {'size': T['small'] - 6, 'bold': False})] if pt.get('sub') else []),
+                      T['small'] - 2, T['accent'], bold=True, anchor='m'))
+        for i, (bp, pp, kind, label) in enumerate(pt['wires']):
+            wy = y + rh * i + rh / 2
+            col = WIRE_COLORS.get(kind, kind)
+            g.append(text(s, px + pw - 66, wy - 13, 62, 26, pp, T['small'] - 6, T['ink'], bold=True, align='l', anchor='m', nik=False))
+            g.append(_wire(s, px + pw, wy, bx, wy, col))
+            g.append(text(s, px + pw + 10, wy - 26, bx - px - pw - 20, 24, label, T['small'] - 6, col, bold=True, align='c', anchor='b'))
+            g.append(text(s, bx + 6, wy - 13, 80, 26, bp, T['small'] - 6, WHITE, bold=True, align='l', anchor='m', nik=False))
+        groups.append(g)
+        y += h + 18
+    # pin labels sit on the dark board: repaint them white
+    for shp in s.shapes:
+        if shp.has_text_frame and shp.left >= Pt(bx) and shp.left < Pt(bx + 80):
+            for p in shp.text_frame.paragraphs:
+                for r in p.runs:
+                    r.font.color.rgb = rgb('FFFFFF')
+    if d.get('foot'):
+        groups.append([foot_line(s, T, d['foot'])])
+    if d.get('appear'):
+        appear_on_click(s, groups[1:] if len(groups) > 1 else groups)
+    return s
+
+
+def L_pseudo(prs, T, d, deck):
+    """Code taught in Hebrew (בן 19.12): Hebrew pseudo-code on the right, and in middle school the working
+    MicroPython on the left, row for row. Leading spaces = indentation (2 spaces per level).
+    d['pseudo']: [str] · d['code']: [str] (optional, same number of rows)."""
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    background(s, T['bg'])
+    title_bar(s, T, d['title'])
+    ps = d['pseudo']
+    code = d.get('code')
+    n = max(len(ps), len(code or []))
+    top = 122
+    bottom = 448 if d.get('foot') else 505
+    rh = min(40, (bottom - top - 24) / n)
+    size = T['small'] if code else T['body'] - 4
+    if code:
+        rw = 430
+        rx = W - 48 - rw
+        cx, cw = 48, W - 96 - rw - 20
+    else:
+        rw, rx = W - 160, 80
+    h = rh * n + 24
+    rect(s, rx, top, rw, h, 'FFF8E7', line='E8D9B0', radius=0.04, name='pseudo')
+    text(s, rx, top - 24, rw, 22, 'בעברית', T['small'] - 6, T['accent2'], bold=True, align='r')
+    if code:
+        rect(s, cx, top, cw, h, '1E2A38', radius=0.04, name='code')
+        text(s, cx, top - 24, cw, 22, 'MicroPython · ESP32-S3', T['small'] - 6, T['accent2'], bold=True, align='l', nik=False)
+    for i in range(n):
+        y = top + 12 + i * rh
+        if i < len(ps):
+            ln = ps[i]
+            ind = (len(ln) - len(ln.lstrip(' '))) // 2
+            text(s, rx + 12, y, rw - 24 - ind * 30, rh, ln.strip(), size, T['ink'], bold=False, align='r', anchor='m')
+        if code and i < len(code):
+            text(s, cx + 12, y, cw - 24, rh, code[i], size - 4, 'F3F0E7', align='l', anchor='m', nik=False,
+                 face=CODE_FONT, rtl=False)
+    if d.get('foot'):
+        foot_line(s, T, d['foot'])
+    return s
+
+
 def L_close(prs, T, d, deck):
     s = prs.slides.add_slide(prs.slide_layouts[6])
     background(s, T['dark'])
@@ -739,9 +969,14 @@ def L_chart(prs, T, d, deck):
             ser.marker.format.fill.solid()
             ser.marker.format.fill.fore_color.rgb = rgb(col)
             ser.marker.format.line.color.rgb = rgb(col)
-            if len(plot.series) > 1:  # name the line next to its last point
+            if k in d.get('dash', []):  # a forecast / projection: dashed line
+                from pptx.enum.dml import MSO_LINE_DASH_STYLE
+                ser.format.line.dash_style = MSO_LINE_DASH_STYLE.DASH
+            if len(plot.series) > 1:  # name the line next to its last real point (None = no data)
                 from pptx.enum.chart import XL_LABEL_POSITION
-                dl = ser.points[len(d['x']) - 1].data_label
+                vals = d['series'][k][1]
+                last = max(j for j, v in enumerate(vals) if v is not None)
+                dl = ser.points[last].data_label
                 dl.position = XL_LABEL_POSITION.ABOVE
                 dl.has_text_frame = True
                 dl.text_frame.text = d['series'][k][0]
