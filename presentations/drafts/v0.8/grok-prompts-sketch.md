@@ -81,9 +81,10 @@ A hydroponic tank with lettuce growing on top. Two hands on the right dip a hand
 A greenhouse cut-away with lettuce plants. A soil sensor is in the soil, a thin wire goes to a small controller box, and from the controller a pipe leads to a dripper above the plants. Blue arrows form a closed loop: sensor, controller, water, soil, and back to the sensor. A small magnifying-glass symbol near the sensor shows that it checks.
 ```
 
-### sk-l06-feedback (חטיבה 6, "משוב: רצוי, מצוי, שגיאה")
+### sk-l06-feedback (חטיבה 6, "משוב: רצוי, מצוי, שגיאה") – גרסה 2
+[19.12: הגרסה הראשונה לא נכנסה – המים היו **מעל** הקו המקווקו, והברז שפך **מחוץ** למכל.]
 ```
-A large water tank seen from the side with a dashed horizontal line marking the target water level. The actual water level is a little below the line, and the gap between them is highlighted with a small blue double arrow. A float sensor sits on the water and is linked by a thin rod to a tap that pours water in. The picture shows: target, actual, and the difference that makes the tap open.
+A large open water tank seen from the side. A dashed horizontal line across the tank marks the target water level, about three quarters of the way up. The actual water surface is clearly BELOW the dashed line, about one fifth of the tank height lower, and the gap between the water surface and the dashed line is marked with a small blue double arrow. A float ball rests on the water surface and is linked by a thin rod to a tap above the tank. The tap is open and pours water INTO the tank, the stream landing inside the tank. Nothing pours outside the tank.
 ```
 
 ### sk-l08-robot (יסודי 8 וחטיבה 8, "מה יש לרובוט שלנו?")
