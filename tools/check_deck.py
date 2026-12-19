@@ -7,8 +7,8 @@ Exit code 0 = all rules pass. Prints one line per problem.
 Rules (counted, not estimated):
   R1  at most 10 slides
   R2  at most 30 words of visible text per slide (credits and code boxes are not counted)
-  R3  nikud only where it helps: every word in the deck's nikud list (new and foreign words) is pointed,
-      and no other word is (Ben, 17.12: "לא צריך ניקוד בכל המצגת, רק במילים חדשות ולועזיות")
+  R3  no nikud at all (Ben, 19.12: "אני לא אוהב את הניקוד. הורד אותו לגמרי"). Replaces the 17.12 rule
+      (nikud only on new and foreign words).
   R4  every paragraph with Hebrew is rtl="1" and its Hebrew runs are lang he-IL
   R5  every picture has a credit on the slide and an entry in credits.json
   R6  code: at most 10 lines per slide
@@ -111,10 +111,8 @@ def check(path):
                 core = re.sub(r"[^א-ת']", '', w.replace('׳', "'"))
                 if len(core) < 2:
                     continue
-                if MARK.search(w) and not listed(core, nik):
-                    probs.append(f'slide {i}: R3 nikud on a word that is not new or foreign: {w}')
-                elif not MARK.search(w) and listed(core, nik):
-                    probs.append(f'slide {i}: R3 new word without nikud: {w}')
+                if MARK.search(w):
+                    probs.append(f'slide {i}: R3 nikud (none allowed since 19.12): {w}')
             for p in sh.text_frame.paragraphs:
                 if re.search(r'[א-ת]', p.text):
                     if p._p.pPr is None or p._p.pPr.get('rtl') != '1':

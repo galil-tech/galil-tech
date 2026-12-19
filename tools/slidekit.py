@@ -186,13 +186,21 @@ def arrow_left(slide, x, y, w, h, color):
     return s
 
 
-def image(slide, key, x, y, w, h, credit=True, credit_side='l'):
-    """Picture cropped to fill the box, with a small license credit on it."""
+def image(slide, key, x, y, w, h, credit=True, credit_side='l', contain=False):
+    """Picture cropped to fill the box, with a small license credit on it.
+    contain=True (illustrations): the whole picture, scaled to fit and centred, nothing cropped."""
     path = os.path.join(IMG_DIR, key + '.jpg')
     iw, ih = Image.open(path).size
-    pic = slide.shapes.add_picture(path, Pt(x), Pt(y), Pt(w), Pt(h))
     box_r, img_r = w / h, iw / ih
-    if img_r > box_r:  # too wide → crop sides
+    if contain:
+        if img_r > box_r:
+            nh = w / img_r; y, h = y + (h - nh) / 2, nh
+        else:
+            nw = h * img_r; x, w = x + (w - nw) / 2, nw
+    pic = slide.shapes.add_picture(path, Pt(x), Pt(y), Pt(w), Pt(h))
+    if contain:
+        pass
+    elif img_r > box_r:  # too wide → crop sides
         c = (1 - box_r / img_r) / 2
         pic.crop_left = pic.crop_right = c
     else:
@@ -205,8 +213,11 @@ def image(slide, key, x, y, w, h, credit=True, credit_side='l'):
         label = f"{cr['artist']} · {cr['license']} · {cr.get('source', 'Wikimedia Commons')}"
         tw = min(w - 8, 7 + len(label) * 4.1)
         cx = x + 4 if credit_side == 'l' else x + w - tw - 4
-        rect(slide, cx, y + h - 17, tw, 13, '000000', alpha=0.45, name='credit')
-        text(slide, cx, y + h - 18, tw, 14, label, 7, WHITE, align='l', nik=False, name='credit', rtl=False)
+        if contain:  # drawing on paper: grey text under the picture, no dark box
+            text(slide, cx, y + h + 1, tw, 12, label, 7, '8A8578', align='l', nik=False, name='credit', rtl=False)
+        else:
+            rect(slide, cx, y + h - 17, tw, 13, '000000', alpha=0.45, name='credit')
+            text(slide, cx, y + h - 18, tw, 14, label, 7, WHITE, align='l', nik=False, name='credit', rtl=False)
     return pic
 
 
@@ -598,135 +609,6 @@ def L_wiring(prs, T, d, deck):
             g.append(text(s, bx + 6, wy - 13, 80, 26, bp, T['small'] - 6, WHITE, bold=True, align='l', anchor='m', nik=False))
         groups.append(g)
         y += h + 18
-    if d.get('foot'):
-        groups.append([foot_line(s, T, d['foot'])])
-    if d.get('appear'):
-        appear_on_click(s, groups[1:] if d['appear'] == 'after_first' else groups)
-    return s
-
-
-def L_versus(prs, T, d, deck):
-    s = prs.slides.add_slide(prs.slide_layouts[6])
-    background(s, T['bg'])
-    title_bar(s, T, d['title'])
-    cols = [d['right'], d['left']]  # RTL: "right" is read first
-    cw = (W - 96 - 30) / 2
-    groups = []
-    for i, c in enumerate(cols):
-        x = W - 48 - cw if i == 0 else 48
-        bh = 330 if d.get('foot') else 370
-        g = [rect(s, x, 115, cw, bh, WHITE, line=c.get('color', T['accent']), radius=0.06)]
-        rect(s, x, 115, cw, 64, c.get('color', T['accent']), radius=0.2)
-        y = 115
-        if c.get('img'):
-            g.append(image(s, c['img'], x + 10, 190, cw - 20, 140))
-        g.append(text(s, x + 14, y + 6, cw - 28, 52, c['head'], T['body'] + 2, WHITE, bold=True, align='c', anchor='m'))
-        g.append(text(s, x + 14, y + 74, cw - 28, bh - 84, c['lines'], T['body'] - 2, T['ink'], align='c', anchor='m', gap=14))
-        groups.append(g)
-    if d.get('vs', True):
-        vt = d.get('vs_text', 'מול')
-        dd = max(56, 14 + len(vt) * 11)
-        circle(s, W / 2 - dd / 2, 300 - dd / 2, dd, T['accent2'])
-        text(s, W / 2 - dd / 2, 300 - dd / 2, dd, dd, vt, 18, WHITE, bold=True, align='c', anchor='m', nik=False, name='icon')
-    if d.get('foot'):
-        foot_line(s, T, d['foot'])
-    if d.get('appear'):
-        appear_on_click(s, groups[1:])
-    return s
-
-
-def L_steps(prs, T, d, deck):
-    s = prs.slides.add_slide(prs.slide_layouts[6])
-    background(s, T['bg'])
-    has_img = bool(d.get('img'))
-    xr = W - 48
-    tw = (W - 96 - 330) if has_img else (W - 96)
-    if has_img:
-        image(s, d['img'], 48, 120, 300, 350)
-    title_bar(s, T, d['title'])
-    items = d['items']
-    rowh = min(78, 350 / len(items))
-    groups = []
-    for i, it in enumerate(items):
-        y = 125 + i * rowh
-        c = circle(s, xr - 50, y + (rowh - 50) / 2, 50, T['accent'])
-        n = text(s, xr - 50, y + (rowh - 50) / 2, 50, 50, str(i + 1), 22, WHITE, bold=True, align='c', anchor='m', nik=False, name='icon')
-        t = text(s, xr - tw, y, tw - 66, rowh, it, T['body'] - 2, T['ink'], anchor='m')
-        groups.append([c, n, t])
-    if d.get('foot'):
-        groups.append([foot_line(s, T, d['foot'])])
-    if d.get('appear'):
-        appear_on_click(s, groups)
-    return s
-
-
-def L_code(prs, T, d, deck):
-    s = prs.slides.add_slide(prs.slide_layouts[6])
-    background(s, T['bg'])
-    title_bar(s, T, d['title'])
-    cx, cw = 48, 520
-    lines = d['code'].strip('\n').split('\n')
-    ch = min(370, 28 * len(lines) + 34)
-    rect(s, cx, 125, cw, ch, '1E2A38', radius=0.04, name='code')
-    text(s, cx + 16, 140, cw - 32, ch - 26, [(l, {'gap': 0}) for l in lines], 20, 'F3F0E7', align='l', nik=False,
-         name='code', face=CODE_FONT, rtl=False, spacing=1.1)
-    y = 130
-    for ln in d.get('lines', []):
-        text(s, cx + cw + 24, y, W - cx - cw - 24 - 48, 90, ln, T['small'] + 2, T['ink'], anchor='t')
-        y += d.get('step', 92)
-    if d.get('foot'):
-        foot_line(s, T, d['foot'])
-    return s
-
-
-def _wire(slide, x1, y1, x2, y2, color, width=4):
-    c = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Pt(x1), Pt(y1), Pt(x2), Pt(y2))
-    c.line.color.rgb = rgb(color)
-    c.line.width = Pt(width)
-    c.name = 'wire'
-    return c
-
-
-WIRE_COLORS = {'power': 'C0392B', 'power5': 'E67E22', 'gnd': '2B2B2B', 'signal': '2E6DB4', 'data': '7D3C98'}
-
-
-def L_wiring(prs, T, d, deck):
-    """A wiring schematic (סכמת חיבורים, בן 19.12): the controller on the right (Hebrew reads from the right),
-    the parts on the left, one row per wire. Each wire is coloured by its job and labelled with that job,
-    so the slide teaches the principle (power, ground, signal) and not a specific kit.
-    d['board']: the controller's label · d['parts']: [{name, sub, wires: [(board_pin, part_pin, kind, label)]}]
-    kind: power / power5 / gnd / signal / data."""
-    s = prs.slides.add_slide(prs.slide_layouts[6])
-    background(s, T['bg'])
-    title_bar(s, T, d['title'])
-    rows = sum(len(pt['wires']) for pt in d['parts'])
-    gaps = len(d['parts']) - 1
-    top, bottom = 120, (448 if d.get('foot') else 505)
-    rh = min(46, (bottom - top - gaps * 18) / max(rows, 1))
-    bx, bw = W - 48 - 190, 190          # controller block
-    px, pw = 48, 210                    # part blocks
-    y = top + (bottom - top - rows * rh - gaps * 18) / 2
-    btop = y
-    bh = rows * rh + gaps * 18
-    rect(s, bx, btop, bw, bh, '1E2A38', radius=0.06, name='board')  # drawn first, so the pin labels sit on it
-    text(s, bx + 80, btop, bw - 86, bh, [d.get('board', 'בקר'), (d.get('board_sub', ''), {'size': T['small'] - 6, 'bold': False})],
-         T['small'], WHITE, bold=True, anchor='m', align='c')
-    groups = []
-    for pt in d['parts']:
-        g = []
-        h = rh * len(pt['wires'])
-        g.append(rect(s, px, y, pw, h, WHITE, line='C9D3DF', radius=0.08, name='part'))
-        g.append(text(s, px + 6, y + 2, pw - 70, h - 4, [pt['name']] + ([(pt['sub'], {'size': T['small'] - 6, 'bold': False})] if pt.get('sub') else []),
-                      T['small'] - 2, T['accent'], bold=True, anchor='m'))
-        for i, (bp, pp, kind, label) in enumerate(pt['wires']):
-            wy = y + rh * i + rh / 2
-            col = WIRE_COLORS.get(kind, kind)
-            g.append(text(s, px + pw - 66, wy - 13, 62, 26, pp, T['small'] - 6, T['ink'], bold=True, align='l', anchor='m', nik=False))
-            g.append(_wire(s, px + pw, wy, bx, wy, col))
-            g.append(text(s, px + pw + 10, wy - 26, bx - px - pw - 20, 24, label, T['small'] - 6, col, bold=True, align='c', anchor='b'))
-            g.append(text(s, bx + 6, wy - 13, 80, 26, bp, T['small'] - 6, WHITE, bold=True, align='l', anchor='m', nik=False))
-        groups.append(g)
-        y += h + 18
     # pin labels sit on the dark board: repaint them white
     for shp in s.shapes:
         if shp.has_text_frame and shp.left >= Pt(bx) and shp.left < Pt(bx + 80):
@@ -780,8 +662,71 @@ def L_pseudo(prs, T, d, deck):
     return s
 
 
+def L_illus(prs, T, d, deck):
+    """An illustration that carries the idea (בן, 19.12: "ציורים וחיה"), like a textbook page:
+    title across the top, the drawing on the left (whole, not cropped), a few short lines on the right,
+    and optionally one highlighted sentence. d: title, img, lines=[...], big, foot, appear."""
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    background(s, T['bg'])
+    title_bar(s, T, d['title'])
+    wide = d.get('wide', 0.5)
+    iw = (W - 96 - 30) * wide
+    bottom = 450 if d.get('foot') else 492
+    pic = image(s, d['img'], 48, 112, iw, bottom - 112 - 14, contain=True)
+    tx = 48 + iw + 30
+    tw = W - 48 - tx
+    shapes = []
+    y = 122
+    for ln in d.get('lines', []):
+        if isinstance(ln, tuple):
+            head, body = ln
+            tb = text(s, tx, y, tw, 100, [head, (body, {'bold': False, 'size': T['small']})], T['small'] + 2, T['accent'], bold=True, gap=2)
+            y += d.get('step', 92)
+        else:
+            tb = text(s, tx, y, tw, 70, ln, T['body'] - 2, T['ink'])
+            y += d.get('step', 66)
+        shapes.append(tb)
+    if d.get('big'):
+        by = bottom - 78
+        r = rect(s, tx, by, tw, 72, T.get('soft', 'E9E4D6'), line=T['accent'], radius=0.08)
+        tb = text(s, tx + 10, by, tw - 20, 72, d['big'], T['small'] + 2, T['ink'], bold=True, align='r', anchor='m')
+        shapes.append([r, tb])
+    if d.get('foot'):
+        shapes.append(foot_line(s, T, d['foot']))
+    if d.get('appear'):
+        appear_on_click(s, [x if isinstance(x, list) else [x] for x in shapes[1:]])
+    return s
+
+
+def L_illus_cover(prs, T, d, deck):
+    """Cover on paper: tag, big title and one question on top, a wide drawing across the bottom."""
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    background(s, T['bg'])
+    text(s, 48, 40, W - 96, 24, d.get('tag', ''), T['small'] - 6, T['accent'], bold=True)
+    text(s, 48, 66, W - 96, 70, d['title'], T['title'] + 8, T['dark'], bold=True)
+    text(s, 48, 140, W - 96, 70, d.get('sub', ''), T['small'], T['ink'])
+    image(s, d['img'], 60, 222, W - 120, 290, contain=True)
+    return s
+
+
 def L_close(prs, T, d, deck):
     s = prs.slides.add_slide(prs.slide_layouts[6])
+    if T.get('sketch'):
+        # paper page: an illustration on the left, three plain notebook lines on the right (no dark bubbles)
+        background(s, T['bg'])
+        title_bar(s, T, d.get('title', 'לפני שנפרדים'))
+        tx = 48
+        if d.get('img'):
+            image(s, d['img'], 48, 120, 300, 340, contain=True)
+            tx = 48 + 300 + 30
+        y = 128
+        for b in d['blocks']:
+            text(s, tx, y, W - 48 - tx, 30, b['head'], T['small'], T['accent2'], bold=True)
+            text(s, tx, y + 32, W - 48 - tx, 70, b['text'], T['body'] - 2, T['ink'], bold=True)
+            ln = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Pt(tx), Pt(y + 112), Pt(W - 48), Pt(y + 112))
+            ln.line.color.rgb = rgb('C9C1AC'); ln.line.width = Pt(1)
+            y += 120
+        return s
     background(s, T['dark'])
     if d.get('img'):
         image(s, d['img'], 0, 0, W, H)
@@ -1026,8 +971,8 @@ def L_comic(prs, T, d, deck):
     groups = []
     for i, p in enumerate(P):
         x = W - x0 - pw - i * (pw + gap)  # first panel on the right
-        pic = image(s, p['img'], x, y, pw, ph)
-        cap = text(s, x, y + ph + 6, pw, 44, p['cap'], T['body'], T['ink'], bold=True, align='c', anchor='t')
+        pic = image(s, p['img'], x, y, pw, ph, contain=d.get('contain', False))
+        cap = text(s, x, y + ph + 14, pw, 44, p['cap'], T['small'] if T.get('sketch') else T['body'], T['ink'], bold=True, align='c', anchor='t')
         groups.append([pic, cap])
     if d.get('foot'):
         groups.append([foot_line(s, T, d['foot'])])
@@ -1110,15 +1055,24 @@ def build(spec_path, out=None):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     deck = mod.DECK
-    T = THEMES[deck['track']]
-    NIKUD_WORDS.clear()
-    NIKUD_WORDS.update(deck.get('nikud_words', []))
+    T = dict(THEMES[deck['track']])
+    if deck.get('style') == 'sketch':
+        # בן, 19.12: "המצגת הטובה עם ציורים וחיה" – נייר בהיר, מסגרת דקה, איורי עיפרון. בלי עיגולים ובועות.
+        T.update(bg='F4F1E8', soft='E9E4D6', frame='2B3F5C', accent='2B5A8C', accent2='B5523B', sketch=True)
+    NIKUD_WORDS.clear()  # בן, 19.12: בלי ניקוד בכלל. nikud_words בקבצים הישנים לא נקרא יותר.
     prs = Presentation()
     prs.slide_width, prs.slide_height = Pt(W), Pt(H)
     for i, d in enumerate(deck['slides'], 1):
         s = LAYOUTS[d['layout']](prs, T, d, deck)
         # the layout name travels inside the file, so check_deck can count "lumda slides" (rule R10)
         s._element.cSld.set('name', d['layout'] + ('+img' if d.get('img') else ''))
+        if T.get('frame'):
+            fr = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Pt(14), Pt(14), Pt(W - 28), Pt(H - 28))
+            fr.fill.background()
+            fr.line.color.rgb = rgb(T['frame'])
+            fr.line.width = Pt(1.5)
+            fr.name = 'frame'
+            _no_shadow(fr)
         if d['layout'] != 'cover':
             page_no(s, T, i)
         fade_transition(s)
@@ -1126,7 +1080,7 @@ def build(spec_path, out=None):
     prs.core_properties.title = deck.get('title', '')
     prs.core_properties.language = 'he-IL'
     # check_deck reads the list back from here (R3: listed words pointed, all other words plain)
-    prs.core_properties.keywords = 'nikud: ' + ', '.join(deck.get('nikud_words', []))
+    prs.core_properties.keywords = 'nikud: '
     # drafts until the teacher approves; then copy to presentations/ (the live site links there)
     out = out or os.path.join(ROOT, 'presentations', 'drafts', deck['id'] + '.pptx')
     prs.save(out)
