@@ -111,3 +111,15 @@ A team's planning table seen from above: a large sheet of paper with simple sket
 ```
 An orchard tree with a small band sensor clamped around its trunk. From the sensor, dotted blue signal waves travel across the picture to a small antenna, and from there to a smartphone held by a farmer standing at the edge of the orchard. The journey of one measurement from the tree to the farmer, read from right to left.
 ```
+
+## נוספו 20.12 (בקשת בן: המים בצמח, כיול)
+
+### sk-l03-plantwater (יסודי 3 וחטיבה 3, "המים בתוך הצמח")
+```
+A single young plant drawn as a textbook cut-away: roots in the soil absorbing water drops, the stem drawn partly transparent showing thin vertical tubes carrying blue water upward, and the leaves at the top releasing faint wavy lines of water vapour into the air from tiny pores on their underside. A clear chain of small blue arrows goes up from the roots, through the stem, into the leaves and out into the air.
+```
+
+### sk-l07-calib (יסודי 7, "מכיילים: מלמדים את החיישן")
+```
+Two hands hold the same small fork-shaped soil-moisture sensor in three moments, read from right to left: on the right the sensor held in the open air (dry), in the middle the sensor dipped only up to a line into a glass of water (wet), on the left the sensor pushed into a pot of soil with a lettuce plant. Above the three moments, one simple curved gauge with a needle: pointing far to one side in the air, far to the other side in water, and in the middle for the soil. Hands only, no faces.
+```
