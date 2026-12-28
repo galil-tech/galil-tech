@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📔 הדרכון החקלאי שלי | גדלים למחר</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/core.css">
+  <script src="assets/core.js"></script>
+  <script src="assets/points.config.js"></script>
+  <script src="assets/identity.js"></script>
+  <script>if(window.GC_ID){GC_ID.ensureStudentIdentity();}</script>
+  <script src="data/sheets-config.js"></script>
+  <script src="assets/sheets-sync.js"></script>
+  <style>
+    *{font-family:'Heebo',sans-serif;box-sizing:border-box;}
+    .chart-wrap svg{width:100%;height:auto;display:block;}
+    td,th{padding:.55rem .6rem;text-align:right;vertical-align:top;}
+  </style>
+</head>
+<body class="bg-gradient-to-br from-green-50 to-lime-50 min-h-screen">
+
+<nav class="bg-green-800 text-white sticky top-0 z-50 shadow-xl">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+    <a href="index.html" class="text-xl font-bold">🌱 גדלים למחר</a>
+    <div class="flex gap-4 text-sm">
+      <a href="index.html" class="hover:text-lime-300" aria-label="דף הבית">🏠</a>
+      <a href="journey.html" class="hover:text-lime-300">📌 מסע</a>
+      <a href="leaves.html" class="hover:text-lime-300">🏆 עלים</a>
+      <a href="wall.html" class="hover:text-lime-300">🛠 קיר</a>
+    </div>
+  </div>
+</nav>
+
+<main class="max-w-4xl mx-auto px-4 sm:px-6 py-10">
+  <a id="back-link" href="index.html#lessons-section" class="text-sm text-green-700 font-bold hover:underline">→ חזרה</a>
+  <h1 class="text-4xl sm:text-5xl font-black text-center text-green-900 mt-2 mb-2">📔 הדרכון החקלאי שלי</h1>
+  <p class="text-center text-gray-500 mb-8 text-sm">כל המדידות של השתיל שלך במקום אחד – מהשיעורים ומכל יום אחר</p>
+
+  <!-- כרטיס השתיל -->
+  <section class="bg-white rounded-3xl shadow-xl p-6 sm:p-8 mb-6">
+    <div class="flex flex-wrap gap-6 items-center justify-between">
+      <div>
+        <div class="text-xs text-gray-400 font-bold">שם השתיל</div>
+        <div class="flex items-center gap-2">
+          <span id="plant-name" class="text-3xl font-black text-green-800">השתיל שלי</span>
+          <button id="rename-btn" type="button" class="text-sm text-green-700 underline" aria-label="שינוי שם השתיל">✏️ שינוי</button>
+        </div>
+        <div class="text-sm text-gray-500 mt-1" id="owner-line"></div>
+      </div>
+      <div class="flex gap-6 text-center">
+        <div><div class="text-3xl font-black text-lime-600" id="stat-count">0</div><div class="text-xs text-gray-500">מדידות</div></div>
+        <div><div class="text-3xl font-black text-lime-600" id="stat-height">–</div><div class="text-xs text-gray-500">גובה אחרון (ס"מ)</div></div>
+        <div><div class="text-3xl font-black text-lime-600" id="stat-growth">–</div><div class="text-xs text-gray-500">צמח מאז ההתחלה</div></div>
+      </div>
+    </div>
+    <button id="add-btn" type="button" class="mt-6 w-full bg-green-700 hover:bg-green-600 text-white py-4 rounded-2xl font-black text-lg shadow-lg transition-colors">➕ מדידה חדשה</button>
+    <p class="text-xs text-gray-400 text-center mt-2">שכחת למדוד בשיעור? אפשר לבחור תאריך ושיעור מהעבר.</p>
+  </section>
+
+  <!-- גרף -->
+  <section class="bg-white rounded-3xl shadow-xl p-6 sm:p-8 mb-6">
+    <h2 class="text-2xl font-black text-green-900 mb-1">📈 הגובה לאורך זמן</h2>
+    <p class="text-sm text-gray-500 mb-4">כל נקודה = מדידה אחת. איך זה רלוונטי לפרויקט שלי? הנתונים האלה יחזרו בשיעורי הביג דאטה.</p>
+    <div id="chart" class="chart-wrap"></div>
+  </section>
+
+  <!-- טבלה -->
+  <section class="bg-white rounded-3xl shadow-xl p-6 sm:p-8 mb-6">
+    <h2 class="text-2xl font-black text-green-900 mb-4">🗂 כל המדידות</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-green-50 text-green-900">
+          <tr><th>תאריך</th><th>שיעור</th><th>גובה</th><th>עלים</th><th>מראה</th><th>pH / EC</th><th>מה שמתי לב</th><th><span class="sr-only">פעולות</span></th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="empty" class="hidden text-center text-gray-400 py-6">עוד אין מדידות. לחצו על «➕ מדידה חדשה» כדי להתחיל 🌱</p>
+  </section>
+
+  <!-- מהשיעורים -->
+  <section id="notes-sec" class="hidden bg-white rounded-3xl shadow-xl p-6 sm:p-8">
+    <h2 class="text-2xl font-black text-green-900 mb-4">✍️ מה כתבתי בדרכון בשיעורים</h2>
+    <dl id="notes" class="space-y-3"></dl>
+  </section>
+</main>
+
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const lessonParam = parseFloat(params.get('lesson')) || 0;
+
+  // חזרה לדף שממנו הגיעו (לומדה או דף הבית), אם מאותו אתר
+  try {
+    if (document.referrer && new URL(document.referrer).origin === location.origin && !/passport\.html/.test(document.referrer)) {
+      const back = document.getElementById('back-link');
+      back.href = document.referrer;
+      if (/lesson-/.test(document.referrer)) back.textContent = '→ חזרה לשיעור';
+    }
+  } catch (e) {}
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function fmtDate(iso) {
+    const p = String(iso || '').split('-');
+    return p.length === 3 ? (+p[2]) + '.' + (+p[1]) + '.' + p[0].slice(2) : '';
+  }
+  // גובה תקף לגרף: מספר, ו-0 רק ממדידה בדרכון (בלומדות שדה ריק נשמר כ-0)
+  function hasHeight(m) {
+    return typeof m.height === 'number' && !isNaN(m.height) && (m.height > 0 || m.src === 'passport');
+  }
+
+  function renderHeader(list) {
+    const p = GC.getPassport() || {};
+    document.getElementById('plant-name').textContent = p.plantName || localStorage.getItem('plantName') || 'השתיל שלי';
+    const id = window.GC_ID && GC_ID.getIdentity && GC_ID.getIdentity();
+    const owner = (id && id.name) || p.name || '';
+    const planted = p.lesson3 && p.lesson3.date ? ' · נשתל ב-' + p.lesson3.date : '';
+    document.getElementById('owner-line').textContent = (owner ? 'של ' + owner : '') + planted;
+    const hs = list.filter(hasHeight);
+    document.getElementById('stat-count').textContent = list.length;
+    document.getElementById('stat-height').textContent = hs.length ? hs[hs.length - 1].height : '–';
+    document.getElementById('stat-growth').textContent = hs.length > 1
+      ? (Math.round((hs[hs.length - 1].height - hs[0].height) * 10) / 10) + ' ס"מ' : '–';
+  }
+
+  function renderChart(list) {
+    const el = document.getElementById('chart');
+    const pts = list.filter(hasHeight).map(m => ({ d: GC.measureDate(m), h: m.height }));
+    if (!pts.length) {
+      el.innerHTML = '<p class="text-center text-gray-400 py-8">הגרף יופיע אחרי המדידה הראשונה עם גובה 📏</p>';
+      return;
+    }
+    const W = 640, H = 300, L = 48, R = 40, T = 16, B = 44;
+    const t = d => new Date(d + 'T12:00:00').getTime();
+    let t0 = t(pts[0].d), t1 = t(pts[pts.length - 1].d);
+    if (t1 === t0) { t0 -= 3 * 864e5; t1 += 3 * 864e5; }
+    const maxH = Math.max(5, ...pts.map(p => p.h));
+    const step = maxH <= 10 ? 2 : maxH <= 25 ? 5 : maxH <= 60 ? 10 : 20;
+    const yMax = Math.ceil(maxH / step) * step;
+    // ציר X משמאל לימין (זמן), ציר Y משמאל - כמו גרף במחברת מתמטיקה
+    const x = v => L + (t(v) - t0) / (t1 - t0) * (W - L - R);
+    const y = v => T + (1 - v / yMax) * (H - T - B);
+    let g = '';
+    for (let v = 0; v <= yMax; v += step) {
+      g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#e5e7eb"/>' +
+           '<text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="12" fill="#6b7280">' + v + '</text>';
+    }
+    // תוויות תאריך: עד 6, בלי כפילויות
+    const dates = [...new Set(pts.map(p => p.d))];
+    const every = Math.ceil(dates.length / 6);
+    dates.forEach((d, i) => {
+      if (i % every && i !== dates.length - 1) return;
+      g += '<text x="' + x(d) + '" y="' + (H - B + 18) + '" text-anchor="middle" font-size="12" fill="#6b7280">' + fmtDate(d) + '</text>';
+    });
+    g += '<text x="14" y="' + (T + (H - T - B) / 2) + '" font-size="12" fill="#374151" font-weight="700" text-anchor="middle" transform="rotate(-90 14 ' + (T + (H - T - B) / 2) + ')">גובה (ס"מ)</text>';
+    g += '<text x="' + (L + (W - L - R) / 2) + '" y="' + (H - 6) + '" font-size="12" fill="#374151" font-weight="700" text-anchor="middle">תאריך</text>';
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + x(p.d).toFixed(1) + ' ' + y(p.h).toFixed(1)).join(' ');
+    const dots = pts.map(p => '<circle cx="' + x(p.d) + '" cy="' + y(p.h) + '" r="5" fill="#16a34a" stroke="#fff" stroke-width="2"><title>' +
+      fmtDate(p.d) + ': ' + p.h + ' ס"מ</title></circle>').join('');
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" style="direction:ltr" aria-label="גרף גובה השתיל לאורך זמן, ' + pts.length + ' מדידות. הפירוט המלא בטבלה למטה.">' +
+      g + '<path d="' + line + '" fill="none" stroke="#16a34a" stroke-width="3" stroke-linejoin="round"/>' + dots + '</svg>';
+  }
+
+  function renderTable(list) {
+    const tb = document.getElementById('rows');
+    document.getElementById('empty').classList.toggle('hidden', list.length > 0);
+    tb.innerHTML = list.slice().reverse().map(m => {
+      const phec = [m.ph != null && m.ph !== '' ? 'pH ' + m.ph : '', m.ec != null && m.ec !== '' ? 'EC ' + m.ec : ''].filter(Boolean).join(' · ');
+      const del = m.src === 'passport'
+        ? '<button type="button" data-del="' + m.ts + '" class="text-red-600 hover:underline text-xs" aria-label="מחיקת המדידה">🗑 מחיקה</button>'
+        : '<span class="text-xs text-gray-400" title="נשמרה בתוך הלומדה">מהלומדה</span>';
+      return '<tr class="border-b border-gray-100">' +
+        '<td class="whitespace-nowrap">' + fmtDate(GC.measureDate(m)) + '</td>' +
+        '<td class="whitespace-nowrap">' + esc(GC.lessonLabel(m.lesson)) + '</td>' +
+        '<td>' + (hasHeight(m) ? esc(m.height) + ' ס"מ' : '–') + '</td>' +
+        '<td>' + (typeof m.leaves === 'number' && (m.leaves > 0 || m.src === 'passport') ? esc(m.leaves) : '–') + '</td>' +
+        '<td class="whitespace-nowrap">' + esc(GC.lookLabel(m.color)) + '</td>' +
+        '<td class="whitespace-nowrap">' + esc(phec) + '</td>' +
+        '<td>' + esc(m.obs || '') + '</td>' +
+        '<td>' + del + '</td></tr>';
+    }).join('');
+    tb.querySelectorAll('[data-del]').forEach(b => {
+      b.onclick = function () {
+        if (!confirm('למחוק את המדידה הזו מהדרכון?')) return;
+        GC.deleteMeasurement(Number(b.dataset.del));
+        render();
+      };
+    });
+  }
+
+  function renderNotes() {
+    const p = GC.getPassport() || {};
+    const items = [
+      ['למה הצטרפתי לתוכנית (שיעור 1)', p.why],
+      ['מה הכי מסקרן אותי (שיעור 1)', p.curious],
+      ['תיאור השתיל ביום השתילה (שיעור 3)', p.lesson3 && p.lesson3.desc],
+    ].filter(i => i[1]);
+    document.getElementById('notes-sec').classList.toggle('hidden', !items.length);
+    document.getElementById('notes').innerHTML = items.map(i =>
+      '<div><dt class="text-xs font-bold text-gray-400">' + esc(i[0]) + '</dt><dd class="text-gray-800">' + esc(i[1]) + '</dd></div>').join('');
+  }
+
+  function render() {
+    const list = GC.getMeasurements();
+    renderHeader(list);
+    renderChart(list);
+    renderTable(list);
+    renderNotes();
+  }
+
+  document.getElementById('add-btn').onclick = function () {
+    GC.openMeasureForm({ lesson: lessonParam, onSaved: render });
+  };
+  document.getElementById('rename-btn').onclick = function () {
+    const cur = document.getElementById('plant-name').textContent;
+    const name = (prompt('איך קוראים לשתיל?', cur === 'השתיל שלי' ? '' : cur) || '').trim().slice(0, 30);
+    if (!name) return;
+    GC.savePassport('plantName', name);
+    localStorage.setItem('plantName', name);
+    render();
+  };
+
+  render();
+  // אחרי משיכה מהגיליון (מדידות ממחשב אחר) - מציירים שוב
+  if (window.GC_SYNC && GC_SYNC.hydrated && GC_SYNC.hydrated.then) GC_SYNC.hydrated.then(render, render);
+})();
+</script>
+</body>
+</html>

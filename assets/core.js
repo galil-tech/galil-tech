@@ -924,7 +924,7 @@ function mascotSay(msg, emoji) { GC.mascotSay(msg, emoji); }
     const mastered = !max || earned >= max; // בלי GC.LESSON_MAX טעון - לא חוסמים, רק לא בודקים
     const b = document.createElement('div');
     b.id = 'gc-session-end-banner';
-    b.style.cssText = 'position:fixed;bottom:10px;right:10px;z-index:9998;background:linear-gradient(135deg,#166534,#15803d);color:white;font-family:Heebo,sans-serif;font-size:.78rem;padding:10px 14px;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.2);direction:rtl;max-width:220px;line-height:1.5;';
+    b.style.cssText = 'position:fixed;bottom:60px;right:10px;z-index:9998;background:linear-gradient(135deg,#166534,#15803d);color:white;font-family:Heebo,sans-serif;font-size:.78rem;padding:10px 14px;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.2);direction:rtl;max-width:220px;line-height:1.5;';
     // השיעור הבא כבר נפתח (ראה check למטה). מקסימום העלים = גיימיפיקציה בלבד, לא חסם.
     // elementary/lessons/ יושב שתי רמות מתחת לשורש (lessons/ - רמה אחת).
     // השיעור הבא נפתח רק ע"י המדריך/ה (לוח המורה), לא בסיום השיעור.
@@ -1012,4 +1012,190 @@ function mascotSay(msg, emoji) { GC.mascotSay(msg, emoji); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
+})();
+
+// ── PLANT PASSPORT · MEASUREMENTS (passport.html + "📔 מדידה לדרכון" בכל לומדה) ──
+// כל המדידות במערך אחד passport1.measurements (אותו מבנה שהלומדות כבר כותבות:
+// {lesson, height, leaves, color, obs, ph, ec, ts}). מדידה מהדרכון מוסיפה date (YYYY-MM-DD,
+// אפשר רטרואקטיבית) ו-src:'passport'. ts = מזהה ייחודי. מחיקה רק למדידה מהדרכון, דרך
+// passport1.measurements_del (מצבה) - כדי שהאיחוד בין מחשבים (mergePassport) לא יחזיר אותה.
+// אין עלים על מדידה מהדרכון (החלטת בן 28.12.2026 - העלים מנותקים מהמדידה).
+GC._readPassportObj = function () {
+  try { return JSON.parse(localStorage.getItem('passport1') || '{}') || {}; } catch (e) { return {}; }
+};
+GC.isoDate = function (d) {
+  d = d || new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+};
+GC.measureDate = function (m) { return (m && m.date) || (m && m.ts ? GC.isoDate(new Date(m.ts)) : ''); };
+GC.getMeasurements = function () {
+  const p = GC._readPassportObj();
+  const del = p.measurements_del || {};
+  return (Array.isArray(p.measurements) ? p.measurements : [])
+    .filter(function (m) { return m && !del[m.ts]; })
+    .slice()
+    .sort(function (a, b) { return GC.measureDate(a).localeCompare(GC.measureDate(b)) || (a.ts || 0) - (b.ts || 0); });
+};
+GC.addMeasurement = function (m) {
+  m.ts = Date.now();
+  m.src = 'passport';
+  GC.pushPassport('measurements', m);
+  return m;
+};
+GC.deleteMeasurement = function (ts) {
+  const p = GC._readPassportObj();
+  const arr = Array.isArray(p.measurements) ? p.measurements : [];
+  const m = arr.find(function (x) { return x && x.ts === ts; });
+  if (!m || m.src !== 'passport') return false; // מדידה מתוך לומדה לא נמחקת
+  p.measurements = arr.filter(function (x) { return !x || x.ts !== ts; });
+  p.measurements_del = Object.assign({}, p.measurements_del, { [ts]: 1 });
+  localStorage.setItem('passport1', JSON.stringify(p));
+  if (window.GC_SYNC) GC_SYNC.scheduleSync();
+  return true;
+};
+GC.PLANT_LOOKS = [
+  { val: 'green',  label: '🟢 ירוק ובריא' },
+  { val: 'light',  label: '🟡 ירוק בהיר' },
+  { val: 'yellow', label: '🔴 מצהיב' },
+  { val: 'spots',  label: '🟠 יש כתמים' },
+];
+GC.lookLabel = function (v) {
+  if (!v) return '';
+  const f = GC.PLANT_LOOKS.find(function (x) { return x.val === v; });
+  return f ? f.label : String(v); // ביסודי הערכים נשמרו כטקסט עברי
+};
+GC.lessonLabel = function (l) { return l ? 'שיעור ' + l : 'בלי שיעור'; };
+
+GC._pmCss = function () {
+  if (document.getElementById('gc-pm-css')) return;
+  const s = document.createElement('style');
+  s.id = 'gc-pm-css';
+  s.textContent =
+    '#gc-pm-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10000;display:flex;align-items:center;justify-content:center;padding:12px;direction:rtl;font-family:Heebo,sans-serif}' +
+    '#gc-pm{background:#fff;border-radius:20px;max-width:440px;width:100%;max-height:92vh;overflow:auto;padding:20px 22px;box-shadow:0 12px 40px rgba(0,0,0,.3)}' +
+    '#gc-pm h2{font-weight:900;font-size:1.3rem;color:#166534;margin:0 0 4px}' +
+    '#gc-pm .sub{font-size:.8rem;color:#6b7280;margin-bottom:12px}' +
+    '#gc-pm label{display:block;font-weight:700;font-size:.85rem;color:#374151;margin:10px 0 4px}' +
+    '#gc-pm input,#gc-pm select,#gc-pm textarea{width:100%;border:2px solid #d1fae5;border-radius:12px;padding:8px 10px;font:inherit;font-size:1rem;box-sizing:border-box}' +
+    '#gc-pm input:focus,#gc-pm select:focus,#gc-pm textarea:focus{outline:none;border-color:#16a34a}' +
+    '#gc-pm .row{display:flex;gap:10px}#gc-pm .row>div{flex:1}' +
+    '#gc-pm .looks{display:flex;flex-wrap:wrap;gap:6px}' +
+    '#gc-pm .look{border:2px solid #e5e7eb;background:#fff;border-radius:999px;padding:6px 10px;font:inherit;font-size:.85rem;cursor:pointer}' +
+    '#gc-pm .look.on{border-color:#16a34a;background:#dcfce7;font-weight:800}' +
+    '#gc-pm details{margin-top:10px;font-size:.85rem}#gc-pm summary{cursor:pointer;color:#15803d;font-weight:700}' +
+    '#gc-pm .err{color:#b91c1c;font-size:.85rem;min-height:1.2em;margin-top:8px}' +
+    '#gc-pm .btns{display:flex;gap:8px;margin-top:10px}' +
+    '#gc-pm .save{flex:1;background:#15803d;color:#fff;border:0;border-radius:14px;padding:12px;font:inherit;font-weight:900;font-size:1.05rem;cursor:pointer}' +
+    '#gc-pm .cancel{background:#f3f4f6;color:#374151;border:0;border-radius:14px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer}' +
+    '#gc-pm .full{display:block;text-align:center;margin-top:10px;font-size:.85rem;color:#15803d;font-weight:700}';
+  document.head.appendChild(s);
+};
+
+// חלון "מדידה חדשה" - משותף לדף הדרכון ולכפתור בלומדות.
+// opts: { lesson (מספר/5.5/0), passportHref (קישור לדרכון המלא, אופציונלי), onSaved(m) }
+GC.openMeasureForm = function (opts) {
+  opts = opts || {};
+  GC._pmCss();
+  const old = document.getElementById('gc-pm-ov');
+  if (old) old.remove();
+  const lessons = [1, 2, 3, 4, 5, 5.5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+  const cur = opts.lesson || 0;
+  const today = GC.isoDate();
+  const ov = document.createElement('div');
+  ov.id = 'gc-pm-ov';
+  ov.innerHTML =
+    '<div id="gc-pm" role="dialog" aria-modal="true" aria-labelledby="gc-pm-title">' +
+    '<h2 id="gc-pm-title">📔 מדידה חדשה לדרכון</h2>' +
+    '<div class="sub">אפשר למלא גם מדידה מיום אחר – רק לבחור את התאריך.</div>' +
+    '<div class="row"><div><label for="gc-pm-date">תאריך המדידה</label><input type="date" id="gc-pm-date" max="' + today + '" value="' + today + '"></div>' +
+    '<div><label for="gc-pm-lesson">שייכת לשיעור</label><select id="gc-pm-lesson"><option value="0">בלי שיעור מסוים</option>' +
+    lessons.map(function (l) { return '<option value="' + l + '"' + (l === cur ? ' selected' : '') + '>שיעור ' + l + '</option>'; }).join('') +
+    '</select></div></div>' +
+    '<div class="row"><div><label for="gc-pm-h">גובה (ס"מ)</label><input type="number" id="gc-pm-h" min="0" max="300" step="0.1" inputmode="decimal"></div>' +
+    '<div><label for="gc-pm-n">מספר עלים</label><input type="number" id="gc-pm-n" min="0" max="300" step="1" inputmode="numeric"></div></div>' +
+    '<label>איך הצמח נראה?</label><div class="looks">' +
+    GC.PLANT_LOOKS.map(function (x) { return '<button type="button" class="look" data-val="' + x.val + '" aria-pressed="false">' + x.label + '</button>'; }).join('') +
+    '</div>' +
+    '<details><summary>מדדתי גם pH / EC</summary><div class="row">' +
+    '<div><label for="gc-pm-ph">pH</label><input type="number" id="gc-pm-ph" min="0" max="14" step="0.1" inputmode="decimal"></div>' +
+    '<div><label for="gc-pm-ec">EC</label><input type="number" id="gc-pm-ec" min="0" max="20" step="0.01" inputmode="decimal"></div></div></details>' +
+    '<label for="gc-pm-obs">מה שמתי לב?</label><textarea id="gc-pm-obs" rows="2" maxlength="300" placeholder="עלה חדש, שורשים ארוכים, נקודה צהובה..."></textarea>' +
+    '<div class="err" id="gc-pm-err" aria-live="polite"></div>' +
+    '<div class="btns"><button type="button" class="cancel" id="gc-pm-cancel">ביטול</button><button type="button" class="save" id="gc-pm-save">💾 שמירה בדרכון</button></div>' +
+    (opts.passportHref ? '<a class="full" href="' + opts.passportHref + '">לדרכון המלא – כל המדידות והגרף ←</a>' : '') +
+    '</div>';
+  document.body.appendChild(ov);
+  let look = '';
+  ov.querySelectorAll('.look').forEach(function (b) {
+    b.onclick = function () {
+      look = look === b.dataset.val ? '' : b.dataset.val;
+      ov.querySelectorAll('.look').forEach(function (x) {
+        const on = x.dataset.val === look;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    };
+  });
+  function close() { ov.remove(); document.removeEventListener('keydown', onKey); }
+  function onKey(e) { if (e.key === 'Escape') close(); }
+  document.addEventListener('keydown', onKey);
+  ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+  document.getElementById('gc-pm-cancel').onclick = close;
+  function num(id) {
+    const v = document.getElementById(id).value.trim();
+    if (v === '') return null;
+    const n = parseFloat(v);
+    return isNaN(n) ? NaN : n;
+  }
+  document.getElementById('gc-pm-save').onclick = function () {
+    const err = document.getElementById('gc-pm-err');
+    const date = document.getElementById('gc-pm-date').value || today;
+    const h = num('gc-pm-h'), n = num('gc-pm-n'), ph = num('gc-pm-ph'), ec = num('gc-pm-ec');
+    const obs = document.getElementById('gc-pm-obs').value.trim();
+    if ([h, n, ph, ec].some(function (x) { return Number.isNaN(x); })) { err.textContent = 'אחד המספרים לא נראה תקין.'; return; }
+    if (date > today) { err.textContent = 'אי אפשר לבחור תאריך עתידי.'; return; }
+    if (h !== null && (h < 0 || h > 300)) { err.textContent = 'הגובה צריך להיות בין 0 ל-300 ס"מ.'; return; }
+    if (ph !== null && (ph < 0 || ph > 14)) { err.textContent = 'pH הוא מספר בין 0 ל-14.'; return; }
+    if (h === null && n === null && ph === null && ec === null && !look && !obs) { err.textContent = 'צריך למלא לפחות דבר אחד – גובה, עלים, מראה או הערה.'; return; }
+    const lessonVal = parseFloat(document.getElementById('gc-pm-lesson').value) || 0;
+    const m = GC.addMeasurement({
+      date: date, lesson: lessonVal, height: h, leaves: n === null ? null : Math.round(n),
+      color: look, ph: ph, ec: ec, obs: obs,
+    });
+    close();
+    if (typeof GC.mascotSay === 'function' && document.getElementById('mascot-bubble')) GC.mascotSay('המדידה נכנסה לדרכון! 📔', '🌱');
+    if (typeof opts.onSaved === 'function') opts.onSaved(m);
+  };
+  setTimeout(function () { const h = document.getElementById('gc-pm-h'); if (h) h.focus(); }, 50);
+};
+
+// כפתור "📔 מדידה לדרכון" בכל לומדה (שני המסלולים + 5.5). נכנס לבד מכאן - בלי לגעת ב-40 קבצי לומדה.
+// שייך לחלק "נתונים + Teaser" שבסוף כל שיעור, אבל זמין לאורך כל הלומדה.
+(function () {
+  const m = location.pathname.match(/\/lesson-(\d+)(-5)?(?:-basic)?\.html$/);
+  if (!m) return;
+  const lesson = m[2] ? 5.5 : parseInt(m[1], 10);
+  const root = /\/elementary(-bilingual)?\//.test(location.pathname) ? '../../' : '../';
+  function add() {
+    if (document.getElementById('gc-passport-btn')) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'gc-passport-btn';
+    b.textContent = '📔 מדידה לדרכון';
+    b.setAttribute('aria-label', 'הכנסת מדידה של השתיל לדרכון החקלאי');
+    b.style.cssText = 'position:fixed;bottom:14px;right:12px;z-index:45;background:#fff;color:#166534;border:2px solid #86efac;border-radius:999px;padding:8px 14px;font-family:Heebo,sans-serif;font-weight:800;font-size:.85rem;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.12);';
+    b.onclick = function () { GC.openMeasureForm({ lesson: lesson, passportHref: root + 'passport.html' }); };
+    document.body.appendChild(b);
+    // היכרות ראשונה (פעם אחת). לא בשיעור 1 - שם רצה היכרות משלו; צריך את בועת גרגיר.
+    if (lesson !== 1 && document.getElementById('mascot-bubble') && localStorage.getItem('gc_tutorial_passport_btn') !== '1') {
+      setTimeout(function () {
+        GC.Tutorial.start('passport_btn', [
+          { target: '#gc-passport-btn', emoji: '📔', text: 'חדש! מכאן מכניסים מדידה של השתיל שלך לדרכון – בכל שיעור, מתי שרוצים.' },
+          { emoji: '📈', text: 'שכחת למדוד פעם? בדרכון המלא אפשר להכניס גם מדידה מיום אחר ולראות גרף של הצמיחה.' },
+        ]);
+      }, 2500);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add);
+  else add();
 })();

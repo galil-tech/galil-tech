@@ -143,6 +143,21 @@
     if (!merged.resume) delete merged.resume;
     if (remote.done || local.done) merged.done = Object.assign({}, remote.done, local.done);
     // אלקטרונים (שיעור 5.5): איחוד פריטים משני המכשירים - פריט שנאסף לא נעלם (כמו done)
+    // מדידות הדרכון: איחוד לפי ts משני המכשירים (לא "המקומי גובר על הכול" - מדידה שנכנסה
+    // במחשב אחר לא נעלמת). מדידה שנמחקה בדרכון = מצבה ב-measurements_del, גם היא מאוחדת.
+    if (Array.isArray(remote.measurements) || Array.isArray(local.measurements) || remote.measurements_del || local.measurements_del) {
+      const del = Object.assign({}, remote.measurements_del, local.measurements_del);
+      const seen = {}, all = [];
+      [].concat(Array.isArray(local.measurements) ? local.measurements : [], Array.isArray(remote.measurements) ? remote.measurements : [])
+        .forEach(function (m) {
+          if (!m || typeof m !== 'object') return;
+          const k = m.ts ? 't' + m.ts : JSON.stringify(m);
+          if (seen[k] || (m.ts && del[m.ts])) return;
+          seen[k] = 1; all.push(m);
+        });
+      merged.measurements = all;
+      if (Object.keys(del).length) merged.measurements_del = del;
+    }
     if (remote.electrons55 || local.electrons55) merged.electrons55 = Object.assign({}, remote.electrons55, local.electrons55);
     if (remote.electrons55b || local.electrons55b) merged.electrons55b = Object.assign({}, remote.electrons55b, local.electrons55b);
     // דגלי completed שכבר קיימים במחשב הזה (מלפני שהיה done) - נכנסים ל-done כדי שיגיעו לגיליון
