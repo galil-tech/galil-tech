@@ -1042,13 +1042,26 @@ GC.addMeasurement = function (m) {
   GC.pushPassport('measurements', m);
   return m;
 };
-GC.deleteMeasurement = function (ts) {
+// force = מדריך/ה (מחובר/ת במחשב הזה) - מותר למחוק גם מדידה מתוך לומדה
+GC.deleteMeasurement = function (ts, force) {
   const p = GC._readPassportObj();
   const arr = Array.isArray(p.measurements) ? p.measurements : [];
   const m = arr.find(function (x) { return x && x.ts === ts; });
-  if (!m || m.src !== 'passport') return false; // מדידה מתוך לומדה לא נמחקת
+  if (!m || (m.src !== 'passport' && !force)) return false; // מדידה מתוך לומדה לא נמחקת
   p.measurements = arr.filter(function (x) { return !x || x.ts !== ts; });
   p.measurements_del = Object.assign({}, p.measurements_del, { [ts]: 1 });
+  localStorage.setItem('passport1', JSON.stringify(p));
+  if (window.GC_SYNC) GC_SYNC.scheduleSync();
+  return true;
+};
+// תיקון מדידה (מדריך/ה במחשב של התלמיד/ה): ets = זמן העריכה - גובר באיחוד בין מחשבים
+GC.updateMeasurement = function (ts, fields) {
+  const p = GC._readPassportObj();
+  const arr = Array.isArray(p.measurements) ? p.measurements : [];
+  const i = arr.findIndex(function (x) { return x && x.ts === ts; });
+  if (i === -1) return false;
+  arr[i] = Object.assign({}, arr[i], fields, { ets: Date.now(), by: 'teacher' });
+  p.measurements = arr;
   localStorage.setItem('passport1', JSON.stringify(p));
   if (window.GC_SYNC) GC_SYNC.scheduleSync();
   return true;
@@ -1092,50 +1105,59 @@ GC._pmCss = function () {
 };
 
 // חלון "מדידה חדשה" - משותף לדף הדרכון ולכפתור בלומדות.
-// opts: { lesson (מספר/5.5/0), passportHref (קישור לדרכון המלא, אופציונלי), onSaved(m) }
+// opts: { lesson (מספר/5.5/0), passportHref (קישור לדרכון המלא, אופציונלי), onSaved(m),
+//         initial (מדידה קיימת לעריכה), title, onSubmit(fields) - במקום הוספה מקומית; מחזיר
+//         true / Promise של {ok} (שמירה בשרת). כישלון משאיר את החלון פתוח עם הודעה }
 GC.openMeasureForm = function (opts) {
   opts = opts || {};
   GC._pmCss();
   const old = document.getElementById('gc-pm-ov');
   if (old) old.remove();
   const lessons = [1, 2, 3, 4, 5, 5.5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
-  const cur = opts.lesson || 0;
+  const ini = opts.initial || null;
+  const cur = ini ? (Number(ini.lesson) || 0) : (opts.lesson || 0);
+  if (cur && lessons.indexOf(cur) === -1) lessons.push(cur);
   const today = GC.isoDate();
+  const iniDate = ini ? (GC.measureDate(ini) || today) : today;
+  const val = function (v) { return v === null || v === undefined || v === '' ? '' : String(v).replace(/"/g, '&quot;'); };
   const ov = document.createElement('div');
   ov.id = 'gc-pm-ov';
   ov.innerHTML =
     '<div id="gc-pm" role="dialog" aria-modal="true" aria-labelledby="gc-pm-title">' +
-    '<h2 id="gc-pm-title">📔 מדידה חדשה לדרכון</h2>' +
-    '<div class="sub">אפשר למלא גם מדידה מיום אחר – רק לבחור את התאריך.</div>' +
-    '<div class="row"><div><label for="gc-pm-date">תאריך המדידה</label><input type="date" id="gc-pm-date" max="' + today + '" value="' + today + '"></div>' +
+    '<h2 id="gc-pm-title"></h2>' +
+    '<div class="sub">' + (ini ? 'התיקון נשמר בדרכון של התלמיד/ה.' : 'אפשר למלא גם מדידה מיום אחר – רק לבחור את התאריך.') + '</div>' +
+    '<div class="row"><div><label for="gc-pm-date">תאריך המדידה</label><input type="date" id="gc-pm-date" max="' + today + '" value="' + iniDate + '"></div>' +
     '<div><label for="gc-pm-lesson">שייכת לשיעור</label><select id="gc-pm-lesson"><option value="0">בלי שיעור מסוים</option>' +
     lessons.map(function (l) { return '<option value="' + l + '"' + (l === cur ? ' selected' : '') + '>שיעור ' + l + '</option>'; }).join('') +
     '</select></div></div>' +
-    '<div class="row"><div><label for="gc-pm-h">גובה (ס"מ)</label><input type="number" id="gc-pm-h" min="0" max="300" step="0.1" inputmode="decimal"></div>' +
-    '<div><label for="gc-pm-n">מספר עלים</label><input type="number" id="gc-pm-n" min="0" max="300" step="1" inputmode="numeric"></div></div>' +
+    '<div class="row"><div><label for="gc-pm-h">גובה (ס"מ)</label><input type="number" id="gc-pm-h" min="0" max="300" step="0.1" inputmode="decimal" value="' + val(ini && ini.height) + '"></div>' +
+    '<div><label for="gc-pm-n">מספר עלים</label><input type="number" id="gc-pm-n" min="0" max="300" step="1" inputmode="numeric" value="' + val(ini && ini.leaves) + '"></div></div>' +
     '<label>איך הצמח נראה?</label><div class="looks">' +
     GC.PLANT_LOOKS.map(function (x) { return '<button type="button" class="look" data-val="' + x.val + '" aria-pressed="false">' + x.label + '</button>'; }).join('') +
     '</div>' +
-    '<details><summary>מדדתי גם pH / EC</summary><div class="row">' +
-    '<div><label for="gc-pm-ph">pH</label><input type="number" id="gc-pm-ph" min="0" max="14" step="0.1" inputmode="decimal"></div>' +
-    '<div><label for="gc-pm-ec">EC</label><input type="number" id="gc-pm-ec" min="0" max="20" step="0.01" inputmode="decimal"></div></div></details>' +
+    '<details' + (ini && (val(ini.ph) || val(ini.ec)) ? ' open' : '') + '><summary>מדדתי גם pH / EC</summary><div class="row">' +
+    '<div><label for="gc-pm-ph">pH</label><input type="number" id="gc-pm-ph" min="0" max="14" step="0.1" inputmode="decimal" value="' + val(ini && ini.ph) + '"></div>' +
+    '<div><label for="gc-pm-ec">EC</label><input type="number" id="gc-pm-ec" min="0" max="20" step="0.01" inputmode="decimal" value="' + val(ini && ini.ec) + '"></div></div></details>' +
     '<label for="gc-pm-obs">מה שמתי לב?</label><textarea id="gc-pm-obs" rows="2" maxlength="300" placeholder="עלה חדש, שורשים ארוכים, נקודה צהובה..."></textarea>' +
     '<div class="err" id="gc-pm-err" aria-live="polite"></div>' +
     '<div class="btns"><button type="button" class="cancel" id="gc-pm-cancel">ביטול</button><button type="button" class="save" id="gc-pm-save">💾 שמירה בדרכון</button></div>' +
     (opts.passportHref ? '<a class="full" href="' + opts.passportHref + '">לדרכון המלא – כל המדידות והגרף ←</a>' : '') +
     '</div>';
   document.body.appendChild(ov);
-  let look = '';
+  document.getElementById('gc-pm-title').textContent = opts.title || '📔 מדידה חדשה לדרכון';
+  if (ini && ini.obs) document.getElementById('gc-pm-obs').value = ini.obs;
+  let look = (ini && ini.color) || ''; // ערך עברי מהיסודי נשמר כמו שהוא אם לא בוחרים אחר
+  function paintLooks() {
+    ov.querySelectorAll('.look').forEach(function (x) {
+      const on = x.dataset.val === look;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
   ov.querySelectorAll('.look').forEach(function (b) {
-    b.onclick = function () {
-      look = look === b.dataset.val ? '' : b.dataset.val;
-      ov.querySelectorAll('.look').forEach(function (x) {
-        const on = x.dataset.val === look;
-        x.classList.toggle('on', on);
-        x.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
-    };
+    b.onclick = function () { look = look === b.dataset.val ? '' : b.dataset.val; paintLooks(); };
   });
+  paintLooks();
   function close() { ov.remove(); document.removeEventListener('keydown', onKey); }
   function onKey(e) { if (e.key === 'Escape') close(); }
   document.addEventListener('keydown', onKey);
@@ -1158,10 +1180,24 @@ GC.openMeasureForm = function (opts) {
     if (ph !== null && (ph < 0 || ph > 14)) { err.textContent = 'pH הוא מספר בין 0 ל-14.'; return; }
     if (h === null && n === null && ph === null && ec === null && !look && !obs) { err.textContent = 'צריך למלא לפחות דבר אחד – גובה, עלים, מראה או הערה.'; return; }
     const lessonVal = parseFloat(document.getElementById('gc-pm-lesson').value) || 0;
-    const m = GC.addMeasurement({
+    const fields = {
       date: date, lesson: lessonVal, height: h, leaves: n === null ? null : Math.round(n),
       color: look, ph: ph, ec: ec, obs: obs,
-    });
+    };
+    if (typeof opts.onSubmit === 'function') {
+      const btn = document.getElementById('gc-pm-save');
+      btn.disabled = true; btn.textContent = 'שומר...';
+      Promise.resolve(opts.onSubmit(fields)).then(function (r) {
+        if (r === true || (r && r.ok)) { close(); return; }
+        btn.disabled = false; btn.textContent = '💾 שמירה בדרכון';
+        err.textContent = (r && r.message) || 'השמירה נכשלה. נסו שוב.';
+      }, function () {
+        btn.disabled = false; btn.textContent = '💾 שמירה בדרכון';
+        err.textContent = 'השמירה נכשלה. בדקו חיבור לאינטרנט.';
+      });
+      return;
+    }
+    const m = GC.addMeasurement(fields);
     close();
     if (typeof GC.mascotSay === 'function' && document.getElementById('mascot-bubble')) GC.mascotSay('המדידה נכנסה לדרכון! 📔', '🌱');
     if (typeof opts.onSaved === 'function') opts.onSaved(m);

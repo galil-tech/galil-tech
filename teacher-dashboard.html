@@ -468,7 +468,8 @@ function renderClassTable() {
         <td class="py-2 pl-1 no-print"><input type="checkbox" data-sel="${i}" aria-label="סימון ${esc(r.student_name)}"></td>
         <td class="py-2 pl-3"><span class="st-dot ${st[i].cls}" title="${esc(st[i].text)}"></span><span class="sr-only">${esc(st[i].text)}</span></td>
         <td class="py-2 pl-3 font-bold whitespace-nowrap">${esc(r.student_name)}
-          <button data-act="rename" data-i="${i}" class="mr-1 ${btn}" title="שינוי שם" aria-label="שינוי שם ${esc(r.student_name)}">✏️</button></td>
+          <button data-act="rename" data-i="${i}" class="mr-1 ${btn}" title="שינוי שם" aria-label="שינוי שם ${esc(r.student_name)}">✏️</button>
+          <button data-act="passport" data-i="${i}" class="mr-1 ${btn}" title="הדרכון – צפייה ותיקון מדידות" aria-label="הדרכון של ${esc(r.student_name)}">📔<span class="ltr-num text-gray-500"> ${measuresOf(r).length}</span></button></td>
         <td class="py-2 pl-3 text-gray-400 ltr-num">${esc(r.code)}</td>
         <td class="py-2 pl-3 whitespace-nowrap">${r.group_name ? esc(r.group_name) : '<span class="text-gray-300">—</span>'}
           <button data-act="group" data-i="${i}" class="mr-1 ${btn}" title="שיוך / פיצול זוג" aria-label="זוג של ${esc(r.student_name)}">👥</button></td>
@@ -490,6 +491,7 @@ function renderClassTable() {
         <div class="flex gap-2 mt-2 no-print">
           <button data-act="rename" data-i="${i}" class="${btn} py-1">✏️ שם</button>
           <button data-act="group" data-i="${i}" class="${btn} py-1">👥 זוג</button>
+          <button data-act="passport" data-i="${i}" class="${btn} py-1">📔 דרכון (${measuresOf(r).length})</button>
           <button data-act="unlock" data-i="${i}" class="text-xs bg-lime-100 text-green-800 px-2 py-1 rounded font-bold">🔓 פתח</button>
           <button data-act="remove" data-i="${i}" class="${btn} py-1 text-red-600 mr-auto">🗑 הסרה</button>
         </div>
@@ -500,9 +502,88 @@ document.getElementById('class-table-wrap').addEventListener('click', e => {
   if (!b) return;
   const r = classRows[Number(b.dataset.i)];
   if (b.dataset.act === 'remove') { removeStudent(r); return; }
+  if (b.dataset.act === 'passport') { openPassport(r); return; }
   const fn = { rename: GC_TPANEL.renameStudent, group: GC_TPANEL.editGroup, unlock: GC_TPANEL.unlockStudent }[b.dataset.act];
   fn(currentClass(), r); // הצלחה → gc-teacher-changed → loadClass()
 });
+
+// ── הדרכון של תלמיד/ה: צפייה ותיקון מדידות (passport_measure בשרת) ─────────────
+// התיקון נשמר בגיליון עם ets (זמן עריכה) - גובר באיחוד, כך שמכשיר התלמיד/ה לא דורס אותו.
+function measuresOf(r) {
+  const p = passportOf(r);
+  const del = p.measurements_del || {};
+  return (Array.isArray(p.measurements) ? p.measurements : []).filter(m => m && !del[m.ts])
+    .sort((a, b) => GC.measureDate(a).localeCompare(GC.measureDate(b)) || (a.ts || 0) - (b.ts || 0));
+}
+function fmtDay(iso) { const p = String(iso || '').split('-'); return p.length === 3 ? (+p[2]) + '.' + (+p[1]) + '.' + p[0].slice(2) : ''; }
+function passportSave(r, op, ts, fields) {
+  const c = currentClass();
+  if (!c || !syncEnabled()) return Promise.resolve({ ok: false, message: 'הסנכרון לגיליון כבוי.' });
+  return GC_SYNC.editMeasurement(c.schoolName, c.classId, String(r.code), op, ts, fields).then(resp => {
+    if (resp && resp.ok) { r.passport1 = resp.passport1; renderPassport(r); renderClassTable(); return resp; }
+    return { ok: false, message: resp && resp.error === 'server_outdated'
+      ? 'השרת עוד לא עודכן לגרסה שמכירה תיקון מדידות (צריך Deploy → New version).'
+      : unlockErrorText(resp).replace('הפתיחה נכשלה', 'השמירה נכשלה') };
+  });
+}
+function openPassport(r) {
+  let ov = document.getElementById('pp-ov');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'pp-ov';
+    ov.className = 'fixed inset-0 bg-black/50 z-[9000] flex items-center justify-center p-3 no-print';
+    ov.innerHTML = '<div role="dialog" aria-modal="true" aria-labelledby="pp-title" class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-auto p-5 sm:p-6"></div>';
+    ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+    document.addEventListener('keydown', function esc_(e) { if (e.key === 'Escape' && !document.getElementById('gc-pm-ov')) { const o = document.getElementById('pp-ov'); if (o) o.remove(); document.removeEventListener('keydown', esc_); } });
+    document.body.appendChild(ov);
+  }
+  renderPassport(r);
+}
+function renderPassport(r) {
+  const ov = document.getElementById('pp-ov');
+  if (!ov) return;
+  const p = passportOf(r);
+  const list = measuresOf(r);
+  const cell = 'py-2 pl-3 align-top';
+  const num = v => (v === null || v === undefined || v === '' ? '–' : esc(v));
+  ov.firstElementChild.innerHTML = `
+    <div class="flex items-start justify-between gap-3 mb-1">
+      <h3 id="pp-title" class="text-2xl font-black text-green-900">📔 הדרכון של ${esc(r.student_name || '')}</h3>
+      <button type="button" id="pp-close" class="text-gray-400 hover:text-gray-700 text-xl" aria-label="סגירה">✕</button>
+    </div>
+    <p class="text-sm text-gray-500 mb-4">${p.plantName ? 'השתיל: <b>' + esc(p.plantName) + '</b> · ' : ''}${list.length} מדידות. תיקון נשמר בגיליון ומגיע למכשיר התלמיד/ה בסנכרון הבא.</p>
+    <button type="button" id="pp-add" class="bg-green-700 hover:bg-green-800 text-white px-4 py-2 rounded-xl text-sm font-bold mb-3">➕ הוספת מדידה</button>
+    ${list.length ? `<div class="overflow-x-auto"><table class="w-full text-sm">
+      <thead><tr class="text-right text-gray-400 border-b"><th class="py-2 pl-3">תאריך</th><th class="py-2 pl-3">שיעור</th><th class="py-2 pl-3">גובה</th><th class="py-2 pl-3">עלים</th><th class="py-2 pl-3">מראה</th><th class="py-2 pl-3">pH / EC</th><th class="py-2 pl-3">הערה</th><th><span class="sr-only">פעולות</span></th></tr></thead>
+      <tbody>${list.map(m => `<tr class="border-b last:border-0">
+        <td class="${cell} whitespace-nowrap ltr-num">${fmtDay(GC.measureDate(m))}</td>
+        <td class="${cell} whitespace-nowrap">${esc(GC.lessonLabel(m.lesson))}${m.src === 'passport' ? '' : m.src === 'teacher' ? ' <span class="text-xs text-gray-400">(מדריך/ה)</span>' : ' <span class="text-xs text-gray-400">(לומדה)</span>'}</td>
+        <td class="${cell} ltr-num">${num(m.height)}</td>
+        <td class="${cell} ltr-num">${num(m.leaves)}</td>
+        <td class="${cell} whitespace-nowrap">${esc(GC.lookLabel(m.color))}</td>
+        <td class="${cell} whitespace-nowrap ltr-num">${[m.ph != null && m.ph !== '' ? 'pH ' + esc(m.ph) : '', m.ec != null && m.ec !== '' ? 'EC ' + esc(m.ec) : ''].filter(Boolean).join(' · ')}</td>
+        <td class="${cell}">${esc(m.obs || '')}${m.by === 'teacher' ? ' <span class="text-xs text-amber-600">✎ תוקן</span>' : ''}</td>
+        <td class="${cell} whitespace-nowrap"><button type="button" data-pedit="${m.ts}" class="text-xs bg-gray-100 hover:bg-gray-200 px-2 py-1 rounded">✏️ תיקון</button>
+          <button type="button" data-pdel="${m.ts}" class="text-xs bg-gray-100 hover:bg-red-50 text-red-600 px-2 py-1 rounded" aria-label="מחיקת המדידה">🗑</button></td>
+      </tr>`).join('')}</tbody></table></div>` : '<p class="text-gray-400 text-sm py-6 text-center">עוד אין מדידות בדרכון.</p>'}
+    <p id="pp-msg" class="text-sm text-red-600 mt-2" role="status"></p>`;
+  const box = ov.firstElementChild;
+  box.querySelector('#pp-close').onclick = () => ov.remove();
+  box.querySelector('#pp-add').onclick = () => GC.openMeasureForm({
+    title: '➕ מדידה חדשה – ' + (r.student_name || ''), onSubmit: f => passportSave(r, 'add', 0, f) });
+  box.querySelectorAll('[data-pedit]').forEach(b => b.onclick = () => {
+    const ts = Number(b.dataset.pedit);
+    const m = measuresOf(r).find(x => Number(x.ts) === ts);
+    if (m) GC.openMeasureForm({ initial: m, title: '✏️ תיקון מדידה – ' + (r.student_name || ''), onSubmit: f => passportSave(r, 'edit', ts, f) });
+  });
+  box.querySelectorAll('[data-pdel]').forEach(b => b.onclick = () => {
+    if (!confirm('למחוק את המדידה מהדרכון של ' + (r.student_name || 'התלמיד/ה') + '?')) return;
+    b.disabled = true;
+    passportSave(r, 'delete', Number(b.dataset.pdel)).then(resp => {
+      if (!resp.ok) { b.disabled = false; const m = document.getElementById('pp-msg'); if (m) m.textContent = resp.message; }
+    });
+  });
+}
 
 // ── הוספה / הסרה של תלמידים ─────────────────────────────────────────────────
 // הוספה: השרת יוצר שורה עם קוד פנוי; התלמיד/ה נכנס/ת עם «יש לי כבר קוד».

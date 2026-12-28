@@ -80,7 +80,7 @@ const CLASS_META_KEY_FIELDS = ['school_id', 'class_id'];
 // כדי שפריסה ישנה (שלא מכירה את הסוגים האלה) לא תיפול ל-upsert של תלמיד ותיצור שורת זבל.
 const FEATURES = ['class_unlock', 'student_unlock', 'rename_student', 'set_group_name', 'class_meta',
   'teacher_auth', 'teacher_overview', 'last_seen', 'gallery_delete', 'class_side_unlock',
-  'class_lock', 'add_student', 'remove_student'];
+  'class_lock', 'add_student', 'remove_student', 'passport_measure'];
 
 // ── אימות מדריכים (חוק יסוד 4) ─────────────────────────────────────────────
 // שורה לכל סיסמה. אין שם משתמש - הכניסה בסיסמה בלבד (כמו קודם), לכן סיסמאות חייבות להיות
@@ -284,6 +284,50 @@ function _classMetaSheet() { return _getSheet(CLASS_META_SHEET_NAME, CLASS_META_
 
 // מעדכן שדות בשורות תלמידים לפי school+class+קוד (codes = רשימת קודים). לא נוגע במפתח.
 // מחזיר כמה שורות עודכנו.
+// ── מדידות הדרכון (passport1.measurements) ─────────────────────────────────
+// מפתח מדידה = ts. כשאותה מדידה קיימת בשני הצדדים - זו עם ets (זמן עריכה) הגבוה יותר
+// גוברת, כך שתיקון של מדריך/ה לא נדרס ע"י מכשיר תלמיד/ה שעוד לא משך אותו. מחיקה = מצבה
+// ב-measurements_del (איחוד). אותו כלל בדיוק כמו mergePassport ב-assets/sheets-sync.js.
+function _mergeMeasurements(a, b) {
+  const del = Object.assign({}, a.measurements_del, b.measurements_del);
+  const byKey = {}, order = [];
+  [].concat(Array.isArray(a.measurements) ? a.measurements : [], Array.isArray(b.measurements) ? b.measurements : [])
+    .forEach((m) => {
+      if (!m || typeof m !== 'object') return;
+      if (m.ts && del[m.ts]) return;
+      const k = m.ts ? 't' + m.ts : JSON.stringify(m);
+      if (!byKey[k]) { byKey[k] = m; order.push(k); return; }
+      if ((Number(m.ets) || 0) >= (Number(byKey[k].ets) || 0)) byKey[k] = m; // שוויון: b גובר
+    });
+  return { measurements: order.map((k) => byKey[k]), measurements_del: del };
+}
+// passport1 שמגיע ממכשיר התלמיד/ה נשמר כמו שהוא, חוץ מהמדידות - שמאוחדות עם מה שבגיליון
+function _mergePassportJson(currentRaw, incomingRaw) {
+  try {
+    const cur = JSON.parse(currentRaw || '{}') || {};
+    const inc = JSON.parse(incomingRaw || '{}') || {};
+    if (!cur.measurements && !cur.measurements_del) return incomingRaw;
+    const m = _mergeMeasurements(cur, inc);
+    inc.measurements = m.measurements;
+    if (Object.keys(m.measurements_del).length) inc.measurements_del = m.measurements_del;
+    return JSON.stringify(inc);
+  } catch (e) { return incomingRaw; }
+}
+const MEASURE_FIELDS = ['date', 'lesson', 'height', 'leaves', 'color', 'ph', 'ec', 'obs'];
+function _cleanMeasure(src) {
+  const out = {};
+  const num = (v) => (v === null || v === '' || v === undefined || isNaN(Number(v)) ? null : Number(v));
+  out.date = /^\d{4}-\d{2}-\d{2}$/.test(String(src.date || '')) ? String(src.date) : '';
+  out.lesson = num(src.lesson) || 0;
+  out.height = num(src.height);
+  out.leaves = num(src.leaves) === null ? null : Math.round(num(src.leaves));
+  out.color = String(src.color || '').slice(0, 40);
+  out.ph = num(src.ph);
+  out.ec = num(src.ec);
+  out.obs = String(src.obs || '').slice(0, 300);
+  return out;
+}
+
 function _setStudentFields(school, classId, codes, values) {
   const sh = _sheet();
   const data = sh.getDataRange().getValues();
@@ -700,6 +744,34 @@ function doPost(e) {
       return _json(updated ? { ok: true, students_updated: updated } : { ok: false, error: 'student not found' });
     }
 
+    // תיקון מדידות בדרכון ע"י המדריך/ה: op = edit (ts + measurement) | delete (ts) | add (measurement).
+    // עריכה מקבלת ets + by:'teacher' - ראו _mergeMeasurements. מחזיר את passport1 המעודכן.
+    if (body.type === 'passport_measure') {
+      if (!body.school_id || !body.class_id || !body.code) return _json({ ok: false, error: 'school_id, class_id, code required' });
+      const denied = _guard(body, body.school_id, body.class_id);
+      if (denied) return _json(denied);
+      const row = _rowsAsObjects(_sheet()).find((r) => String(r.school_id) === String(body.school_id) &&
+        String(r.class_id) === String(body.class_id) && String(r.code) === String(body.code));
+      if (!row) return _json({ ok: false, error: 'student not found' });
+      let p = {};
+      try { p = JSON.parse(row.passport1 || '{}') || {}; } catch (e) {}
+      const list = Array.isArray(p.measurements) ? p.measurements : [];
+      const now = Date.now();
+      const ts = Number(body.ts) || 0;
+      if (body.op === 'edit' || body.op === 'delete') {
+        const i = list.findIndex((m) => m && Number(m.ts) === ts);
+        if (!ts || i === -1) return _json({ ok: false, error: 'measurement not found' });
+        if (body.op === 'edit') list[i] = Object.assign({}, list[i], _cleanMeasure(body.measurement || {}), { ets: now, by: 'teacher' });
+        else { list.splice(i, 1); p.measurements_del = Object.assign({}, p.measurements_del, { [ts]: 1 }); }
+      } else if (body.op === 'add') {
+        list.push(Object.assign(_cleanMeasure(body.measurement || {}), { ts: now, src: 'teacher', ets: now, by: 'teacher' }));
+      } else return _json({ ok: false, error: 'bad op' });
+      p.measurements = list;
+      const json = JSON.stringify(p);
+      _setStudentFields(body.school_id, body.class_id, [body.code], { passport1: json });
+      return _json({ ok: true, passport1: json });
+    }
+
     // הוספת תלמיד/ה ע"י המדריך/ה: שורה חדשה עם קוד 4 ספרות פנוי בכיתה. התלמיד/ה נכנס/ת
     // אחר כך עם "יש לי כבר קוד". track = 'middle' כמו בכל שורה שהאתר יוצר (חלק מהמפתח).
     if (body.type === 'add_student') {
@@ -782,6 +854,8 @@ function doPost(e) {
         const current = existing[i];
         // לא דורסים בלוב תוכן קיים במשהו ריק/חסר שמגיע ממכשיר שעוד לא הספיק להתעדכן
         if ((incoming === undefined || incoming === '' || incoming === '{}') && current) return current;
+        // מדידות: איחוד עם הגיליון (תיקון מדריך/ה / מדידה ממחשב אחר לא נדרסים)
+        if (h === 'passport1' && current) return _mergePassportJson(current, incoming);
       }
       return body[h] !== undefined ? body[h] : '';
     }));

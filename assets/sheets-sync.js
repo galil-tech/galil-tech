@@ -144,18 +144,21 @@
     if (remote.done || local.done) merged.done = Object.assign({}, remote.done, local.done);
     // אלקטרונים (שיעור 5.5): איחוד פריטים משני המכשירים - פריט שנאסף לא נעלם (כמו done)
     // מדידות הדרכון: איחוד לפי ts משני המכשירים (לא "המקומי גובר על הכול" - מדידה שנכנסה
-    // במחשב אחר לא נעלמת). מדידה שנמחקה בדרכון = מצבה ב-measurements_del, גם היא מאוחדת.
+    // במחשב אחר לא נעלמת). אותה מדידה בשני הצדדים: ets (זמן עריכה) הגבוה גובר - כך תיקון
+    // של מדריך/ה מהדשבורד מגיע למכשיר. מחיקה = מצבה ב-measurements_del, גם היא מאוחדת.
+    // אותו כלל כמו _mergeMeasurements ב-Code.gs.
     if (Array.isArray(remote.measurements) || Array.isArray(local.measurements) || remote.measurements_del || local.measurements_del) {
       const del = Object.assign({}, remote.measurements_del, local.measurements_del);
-      const seen = {}, all = [];
-      [].concat(Array.isArray(local.measurements) ? local.measurements : [], Array.isArray(remote.measurements) ? remote.measurements : [])
+      const byKey = {}, order = [];
+      [].concat(Array.isArray(remote.measurements) ? remote.measurements : [], Array.isArray(local.measurements) ? local.measurements : [])
         .forEach(function (m) {
           if (!m || typeof m !== 'object') return;
+          if (m.ts && del[m.ts]) return;
           const k = m.ts ? 't' + m.ts : JSON.stringify(m);
-          if (seen[k] || (m.ts && del[m.ts])) return;
-          seen[k] = 1; all.push(m);
+          if (!byKey[k]) { byKey[k] = m; order.push(k); return; }
+          if ((Number(m.ets) || 0) >= (Number(byKey[k].ets) || 0)) byKey[k] = m; // שוויון: המקומי גובר
         });
-      merged.measurements = all;
+      merged.measurements = order.map(function (k) { return byKey[k]; });
       if (Object.keys(del).length) merged.measurements_del = del;
     }
     if (remote.electrons55 || local.electrons55) merged.electrons55 = Object.assign({}, remote.electrons55, local.electrons55);
@@ -575,6 +578,12 @@
   // כך שפריסת Apps Script ישנה מחזירה server_outdated במקום ליצור שורת זבל.
   GC_SYNC.renameStudent = function (school, classId, code, name) {
     return postUnlock('rename_student', { school_id: school, class_id: classId, code: code, student_name: name });
+  };
+  // תיקון מדידות בדרכון של תלמיד/ה: op = 'edit' (ts + measurement) | 'delete' (ts) | 'add' (measurement).
+  // השרת מחזיר {ok, passport1} המעודכן.
+  GC_SYNC.editMeasurement = function (school, classId, code, op, ts, measurement) {
+    return postUnlock('passport_measure', { school_id: school, class_id: classId, code: code,
+      op: op, ts: ts || 0, measurement: measurement || null });
   };
   // codes = קוד אחד או מערך (איחוד כמה תלמידים לאותו זוג). groupName ריק = פיצול/הסרה.
   GC_SYNC.setGroupName = function (school, classId, codes, groupName) {

@@ -69,6 +69,7 @@
   <!-- טבלה -->
   <section class="bg-white rounded-3xl shadow-xl p-6 sm:p-8 mb-6">
     <h2 class="text-2xl font-black text-green-900 mb-4">🗂 כל המדידות</h2>
+    <p id="teacher-note" class="hidden bg-amber-50 border-2 border-amber-200 text-amber-900 rounded-xl p-3 text-sm mb-4">🍎 מצב מדריך/ה: אפשר לתקן ולמחוק כל מדידה, גם מדידה שנשמרה בלומדה. התיקון מסומן «✎ תוקן».</p>
     <div class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead class="bg-green-50 text-green-900">
@@ -165,14 +166,24 @@
       g + '<path d="' + line + '" fill="none" stroke="#16a34a" stroke-width="3" stroke-linejoin="round"/>' + dots + '</svg>';
   }
 
+  // מדריך/ה מחובר/ת במחשב הזה (כניסה שמורה) - עריכה ומחיקה של כל מדידה, גם מתוך לומדה
+  function isTeacher() {
+    try { return !!(window.GC_SYNC && GC_SYNC.teacherLoggedIn && GC_SYNC.teacherLoggedIn()); } catch (e) { return false; }
+  }
   function renderTable(list) {
+    const teacher = isTeacher();
+    document.getElementById('teacher-note').classList.toggle('hidden', !teacher);
     const tb = document.getElementById('rows');
     document.getElementById('empty').classList.toggle('hidden', list.length > 0);
     tb.innerHTML = list.slice().reverse().map(m => {
       const phec = [m.ph != null && m.ph !== '' ? 'pH ' + m.ph : '', m.ec != null && m.ec !== '' ? 'EC ' + m.ec : ''].filter(Boolean).join(' · ');
-      const del = m.src === 'passport'
-        ? '<button type="button" data-del="' + m.ts + '" class="text-red-600 hover:underline text-xs" aria-label="מחיקת המדידה">🗑 מחיקה</button>'
-        : '<span class="text-xs text-gray-400" title="נשמרה בתוך הלומדה">מהלומדה</span>';
+      const fixed = m.by === 'teacher' ? ' <span class="text-xs text-amber-600" title="תוקן/ה ע״י המדריך/ה">✎ תוקן</span>' : '';
+      const del = teacher
+        ? '<span class="whitespace-nowrap"><button type="button" data-edit="' + m.ts + '" class="text-green-700 hover:underline text-xs" aria-label="עריכת המדידה">✏️ עריכה</button> ' +
+          '<button type="button" data-del="' + m.ts + '" class="text-red-600 hover:underline text-xs" aria-label="מחיקת המדידה">🗑</button></span>'
+        : m.src === 'passport'
+          ? '<button type="button" data-del="' + m.ts + '" class="text-red-600 hover:underline text-xs" aria-label="מחיקת המדידה">🗑 מחיקה</button>'
+          : '<span class="text-xs text-gray-400" title="נשמרה בתוך הלומדה">מהלומדה</span>';
       return '<tr class="border-b border-gray-100">' +
         '<td class="whitespace-nowrap">' + fmtDate(GC.measureDate(m)) + '</td>' +
         '<td class="whitespace-nowrap">' + esc(GC.lessonLabel(m.lesson)) + '</td>' +
@@ -180,14 +191,23 @@
         '<td>' + (typeof m.leaves === 'number' && (m.leaves > 0 || m.src === 'passport') ? esc(m.leaves) : '–') + '</td>' +
         '<td class="whitespace-nowrap">' + esc(GC.lookLabel(m.color)) + '</td>' +
         '<td class="whitespace-nowrap">' + esc(phec) + '</td>' +
-        '<td>' + esc(m.obs || '') + '</td>' +
+        '<td>' + esc(m.obs || '') + fixed + '</td>' +
         '<td>' + del + '</td></tr>';
     }).join('');
     tb.querySelectorAll('[data-del]').forEach(b => {
       b.onclick = function () {
         if (!confirm('למחוק את המדידה הזו מהדרכון?')) return;
-        GC.deleteMeasurement(Number(b.dataset.del));
+        GC.deleteMeasurement(Number(b.dataset.del), isTeacher());
         render();
+      };
+    });
+    tb.querySelectorAll('[data-edit]').forEach(b => {
+      b.onclick = function () {
+        const ts = Number(b.dataset.edit);
+        const m = GC.getMeasurements().find(x => x.ts === ts);
+        if (!m) return;
+        GC.openMeasureForm({ initial: m, title: '✏️ תיקון מדידה',
+          onSubmit: f => { GC.updateMeasurement(ts, f); render(); return true; } });
       };
     });
   }
